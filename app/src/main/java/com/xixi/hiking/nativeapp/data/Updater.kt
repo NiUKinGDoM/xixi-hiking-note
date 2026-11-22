@@ -174,11 +174,16 @@ object Updater {
         // 可以据此下"已是最新"的结论（而不是被某个旧节点带偏）。
         var sawCurrent = false
 
-        // 前三个是 jsDelivr 的边缘节点，第四个是官网 CF Pages（独立基础设施）
-        val urls = VERSION_HOSTS.map {
+        // ★★2026-11-23 第 5 项（bug）：官网源**必须排第一**。
+        //   上周加第四源时把它放在最后 —— 四个源是串行请求的，每个超时 8s，
+        //   于是"官网一次就能拿到"的情况也要先干等 jsDelivr 三节点各 8s
+        //   （弱网下最坏 24s 才开始请求真正可靠的那个）。
+        //   官网 CF Pages 国内直连最快、且实测最稳（jsDelivr 三节点全脏时它是对的），
+        //   排第一能让绝大多数检查一次命中。
+        val urls = listOf(VERSION_JSON_SITE) + VERSION_HOSTS.map {
             "https://$it/gh/NiUKinGDoM/xixi-hiking-note@main/version.json" +
                 "?t=" + (System.currentTimeMillis() / 3_600_000L)
-        } + listOf(VERSION_JSON_SITE)   // 官网 CF Pages 不加时间戳（实测带 query 对部分 UA 会 403）
+        }
 
         for (url in urls) {
             val host = try {
@@ -187,9 +192,8 @@ object Updater {
                 "unknown"
             }
             try {
-                val req = Request.Builder().url(url)
-                    .header("Accept", "application/json")
-                    .build()
+                // 单行写：链式换行时 Lint 的 SuspiciousIndentation 会误判这里的缩进
+                val req = Request.Builder().url(url).header("Accept", "application/json").build()
                 client.newCall(req).execute().use { res ->
                     if (!res.isSuccessful) return@use
                     val txt = res.body?.string() ?: return@use

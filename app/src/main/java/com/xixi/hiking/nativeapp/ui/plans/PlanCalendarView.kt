@@ -220,8 +220,14 @@ fun PlanCalendarView(
         }
 
         // ══ 明细区 ═════════════════════════════════════════════════
+        // ★★2026-11-23 第 3 项（流畅度）：这行原来直接在 Composable 主体里，
+        //   每次重组都要把全部计划 filter 一遍 + 下面再 groupBy 一遍。
+        //   日历翻月/选中某天都会重组，计划多了之后明显卡。
+        //   只在「计划数据 / 当前年月」真变了才算，和记录页、计划页同一套做法。
         val monthPrefix = String.format(Locale.US, "%04d-%02d-", year, month + 1)
-        val monthPlans = plans.filter { it.plannedDate.startsWith(monthPrefix) }
+        val monthPlans = remember(plans, monthPrefix) {
+            plans.filter { it.plannedDate.startsWith(monthPrefix) }
+        }
 
         Spacer(Modifier.height(14.dp))
 
@@ -254,7 +260,11 @@ fun PlanCalendarView(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(bottom = 4.dp)
                 )
-                monthPlans.groupBy { it.plannedDate }.toSortedMap().forEach { (key, list) ->
+                // 同上：groupBy 也别每次重组重算
+                val byDate = remember(monthPlans) {
+                    monthPlans.groupBy { it.plannedDate }.toSortedMap()
+                }
+                byDate.forEach { (key, list) ->
                     // 日期分组标记：图标 + 中文日期 + 星期 + 渐隐分隔线
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp),
