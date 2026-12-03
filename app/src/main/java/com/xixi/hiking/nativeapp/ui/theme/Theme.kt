@@ -51,6 +51,21 @@ val AccentIndigo: Color
     get() = if (LocalIsDark.current) Color(0xFFA5B4FC) else Indigo
 
 /**
+ * ★底栏选中蓝（2026-12-03）—— 纯蓝，不是靛紫。
+ *
+ * 用户红线：禁用紫色。原来底栏染色借用了 [AccentIndigo]（#4F46E5 靛蓝偏紫），
+ * 用户说「蓝色还不够亮」。这里单独定义一支亮蓝，只给底栏用：
+ *   · 浅色 #2563EB（blue-600，白底上够亮、对比度约 5.2:1）
+ *   · 深色 #93C5FD（blue-300，深底上够亮不刺眼）
+ *
+ * 不动全局 AccentIndigo —— 设置页那些强调色不该被这次底栏改动波及。
+ */
+val NavActiveBlue: Color
+    @Composable
+    @androidx.compose.runtime.ReadOnlyComposable
+    get() = if (LocalIsDark.current) Color(0xFF93C5FD) else Color(0xFF2563EB)
+
+/**
  * ★强调色上的文字色（2026-11-02）
  *
  * 深色模式下 [AccentIndigo] 是浅靛 #A5B4FC —— 这时白字几乎看不见（对比度 ≈1.6:1）。
