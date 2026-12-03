@@ -1,8 +1,8 @@
 {
-  "tag": "v1.1.2.0",
-  "version": "1.1.2.0",
-  "apk": "tuxiaoji-v1.1.2.0.apk",
-  "url": "https://github.com/NiUKinGDoM/xixi-hiking-note/releases/download/v1.1.2.0/tuxiaoji-v1.1.2.0.apk",
-  "notes": "【修复】\n- 检测更新更快了：先问最可靠的官网地址，不用再干等几个慢节点超时\n- 修好一个打包检查报错（不影响使用，但会挡住发版）\n\n【优化】\n- 日历视图翻月、选日期时不再整表重算，计划多了更跟手\n- 这版界面没变化，六项例行体检全绿",
-  "published": "2026-11-23T00:44:21"
+  "tag": "v1.1.2.1",
+  "version": "1.1.2.1",
+  "apk": "tuxiaoji-v1.1.2.1.apk",
+  "url": "https://github.com/NiUKinGDoM/xixi-hiking-note/releases/download/v1.1.2.1/tuxiaoji-v1.1.2.1.apk",
+  "notes": "【新增】\n- 底栏跟手感：按住胶囊左右滑动时，滑到哪一格，那一格的图标和文字就渐变染成蓝色\n- 松手后蓝色平滑退回，由真正选中的那格接管\n\n【说明】\n- 改动只在拖动过程中，平时的底栏外观一点没变",
+  "published": "2026-12-03T20:46:27"
 }
