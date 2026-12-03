@@ -30,7 +30,7 @@
 | `data/Trace.kt` | 77 |  |
 | `data/Updater.kt` | 341 |  |
 | `data/WebDavClient.kt` | 509 |  |
-| `ui/AppChrome.kt` | 1047 | `pillScale`、`GlassBottomBar`、`featherAlpha`、`featherBrush`、`TopGlassBar`、`FpsPill`、`rememberFps`、`rememberFpsStat` |
+| `ui/AppChrome.kt` | 998 | `pillScale`、`GlassBottomBar`、`featherAlpha`、`featherBrush`、`TopGlassBar`、`FpsPill`、`rememberFps`、`rememberFpsStat` |
 | `ui/Aurora.kt` | 205 | `AuroraLayer`、`Spot`、`seg`、`smooth` |
 | `ui/Confetti.kt` | 115 | `ConfettiOverlay` |
 | `ui/Glass.kt` | 123 | `glassSource`、`glassPanel` |
@@ -57,8 +57,8 @@
 | `ui/records/RecordEditDialog.kt` | 514 | `diffLabel`、`normalizeDateInput`、`RecordEditDialog`、`displayDateTime`、`exifDateTime` |
 | `ui/records/RecordListScreen.kt` | 932 | `RecordListScreen`、`RecordRow`、`RoundIconButton`、`RecordsGuideCard`、`SmallPill`、`PagerButton`、`SortHeader` |
 | `ui/settings/AboutDialogs.kt` | 941 | `Clause`、`LegalClauseCard`、`DocDialog`、`PrivacyPolicyDialog`、`DisclaimerDialog`、`ChangelogDialog`、`VersionBlock`、`parseChangelogBody` … |
-| `ui/settings/CloudBackupsDialog.kt` | 286 | `CloudBackupsDialog` |
-| `ui/settings/FullChangelog.kt` | 729 |  |
+| `ui/settings/CloudBackupsDialog.kt` | 292 | `CloudBackupsDialog` |
+| `ui/settings/FullChangelog.kt` | 738 |  |
 | `ui/settings/LocalBackupsDialog.kt` | 320 | `LocalBackupsDialog`、`agoText` |
 | `ui/settings/PhotoUsageDialog.kt` | 315 | `PhotoUsageDialog`、`sizeParts` |
 | `ui/settings/SettingsComponents.kt` | 412 | `indigoColor`、`SettingsGroup`、`SettingsItem`、`GlassSwitch`、`GridGlassButton` |
@@ -70,4 +70,4 @@
 | `ui/theme/Design.kt` | 130 |  |
 | `ui/theme/Theme.kt` | 277 | `AppTextScale`、`HikingTheme` |
 
-**合计 65 个文件、25060 行**
+**合计 65 个文件、25026 行**

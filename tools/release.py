@@ -153,7 +153,31 @@ def write_version_json(tag, name, apk_url, notes, version):
     #      这里只 add **site/version.json 这一个文件**，绝不用 git add -A，
     #      否则会把别人的半成品一起提交走。
     data["source"] = "native-app"   # 标记来源，便于排查是哪份
-    site = r"C:\Users\NIU-XC\Desktop\buddy\2026-08-07-13-58-04\hiking-app3"
+    # ★★2026-12-03 修硬编码：原来写死带时间戳的目录名
+    #   `2026-08-07-13-58-04\hiking-app3`，项目一挪位置/换机器就静默跳过
+    #   （下面有 os.path.isdir 保护，不报错），第四更新源悄悄没了，
+    #   又退回 jsDelivr 单源 —— 正是之前"收不到更新"的老坑。
+    #   优先级：环境变量 > 同级目录扫描 > 旧路径兜底。
+    site = os.environ.get("HIKING_SITE_REPO", "").strip()
+    if not site or not os.path.isdir(os.path.join(site, ".git")):
+        parent = os.path.dirname(ROOT)              # .../buddy
+        found = ""
+        if os.path.isdir(parent):
+            # 官网不在 buddy 直接下级，而在某个「时间戳目录/hiking-app3」里
+            # （原生版自己是 buddy/hiking-native-xxx，两者是表亲不是兄弟）。
+            for d in os.listdir(parent):
+                base = os.path.join(parent, d)
+                if not os.path.isdir(base):
+                    continue
+                cand = os.path.join(base, "hiking-app3")
+                # 官网仓库的特征：.git + site/index.html
+                if (os.path.isdir(os.path.join(cand, ".git"))
+                        and os.path.isfile(os.path.join(cand, "site", "index.html"))):
+                    found = cand
+                    break
+        if not found:
+            print("⚠ 找不到官网仓库（HIKING_SITE_REPO 可显式指定）—— 第四更新源这次不会更新")
+        site = found or r"C:\Users\NIU-XC\Desktop\buddy\2026-08-07-13-58-04\hiking-app3"
     sp = os.path.join(site, "site", "version.json")
     if os.path.isdir(site) and os.path.isdir(os.path.join(site, ".git")):
         try:

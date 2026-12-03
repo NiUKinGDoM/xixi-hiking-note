@@ -405,56 +405,7 @@ fun GlassBottomBar(
                     // 胶囊的白边同样收细，跟底栏保持一致的发丝线
                     edgeWidth = 0.42f
                 )
-        ) {
-            // ════════════════════════════════════════════════════════════
-            //  ★★2026-12-03 胶囊左右「折射光边」（用户：「胶囊左右两边有折射
-            //     效果，中间没有；选中后效果消失」）
-            //
-            //  只在**拖动染色时**出现：两条窄光带贴在胶囊左右内壁，
-            //  从边缘往里渐隐（不是一圈边框），中间整段保持干净。
-            //  alpha 直接绑 tintStrength —— 松手它随弹簧回 0，光边自动消失，
-            //  落点那格只剩"确认后的蓝"，不再有折射。
-            //
-            //  用 graphicsLayer.alpha 而不是改 modifier 链：链结构不变才不出残影。
-            // ════════════════════════════════════════════════════════════
-            val edgeW = 11.dp
-            androidx.compose.foundation.layout.Box(
-                Modifier
-                    .fillMaxSize()
-                    .graphicsLayer { alpha = tintStrength }
-            ) {
-                // 左边缘：外侧亮 → 往里透明
-                Spacer(
-                    Modifier
-                        .align(Alignment.CenterStart)
-                        .width(edgeW)
-                        .fillMaxHeight()
-                        .background(
-                            Brush.horizontalGradient(
-                                listOf(
-                                    accent.copy(alpha = if (dark) 0.55f else 0.42f),
-                                    Color.Transparent
-                                )
-                            )
-                        )
-                )
-                // 右边缘：往里透明 → 外侧亮
-                Spacer(
-                    Modifier
-                        .align(Alignment.CenterEnd)
-                        .width(edgeW)
-                        .fillMaxHeight()
-                        .background(
-                            Brush.horizontalGradient(
-                                listOf(
-                                    Color.Transparent,
-                                    accent.copy(alpha = if (dark) 0.55f else 0.42f)
-                                )
-                            )
-                        )
-                )
-            }
-        }
+        )
 
         // ③ 图标 + 文字（最上层）+ 长按拖动手势
         Row(

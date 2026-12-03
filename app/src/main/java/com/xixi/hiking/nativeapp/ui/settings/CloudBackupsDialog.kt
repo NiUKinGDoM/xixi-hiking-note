@@ -237,7 +237,13 @@ fun CloudBackupsDialog(
         GlassConfirm(
             hazeState = hazeState,
             title = "恢复这份备份？",
-            message = "「${f.name}」会下载并合并进本机：同 id 取较新的那条，本机独有的保留。",
+            // ★2026-12-03 修文案与实现不一致：
+            //   原来写「同 id 取较新的那条，本机独有的保留」，但 importJson 用的是
+            //   OnConflictStrategy.REPLACE —— 同 id 直接覆盖，不比时间。
+            //   用户照文案理解会以为不会丢，实际较新的那条可能被云端旧的盖掉。
+            //   自动合并又有"把删掉的记录复活"的风险（见 WebDavClient.upload 注释），
+            //   所以这里如实说"覆盖同 id"，让用户自己判断。
+            message = "「${f.name}」会下载并覆盖进本机：同 id 的记录以云端这份为准，本机独有的保留。",
             confirmText = "下载并恢复",
             onConfirm = {
                 val target = f
