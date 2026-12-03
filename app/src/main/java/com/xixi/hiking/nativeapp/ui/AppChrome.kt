@@ -210,6 +210,29 @@ fun GlassBottomBar(
     val panelShift = remember { Animatable(0f) }
     var dragging by remember { mutableStateOf(false) }
     var dragPos by remember { mutableFloatStateOf(0f) }
+
+    // ══════════════════════════════════════════════════════════════
+    //  ★★★2026-12-03 拖动染色：胶囊压到哪一格，那一格的图标/文字就变蓝。
+    //
+    //  原来底栏只有两个状态：`active = (t == current)` —— 拖动时 current 不变，
+    //  所以"原来那格"一直是选中色，"拖到的那格"始终没反应，
+    //  蓝色胶囊滑过去了，底栏自己却像没看见手指。
+    //
+    //  现在多一个连续量：
+    //    · tintStrength：按住时 0→1、松手 1→0（弹簧，不是硬切）
+    //    · 每个按钮按「胶囊中心到这一格的距离」算权重：
+    //        距离 0   → 权重 1（全蓝）
+    //        距离 ≥1  → 权重 0（原色）
+    //        中间连续 → 蓝色渐强/渐弱，跟着胶囊走
+    //
+    //  用现成的 AccentIndigo（主题感知：浅色靛蓝 / 深色浅靛），不新造颜色。
+    // ══════════════════════════════════════════════════════════════
+    val tintStrength by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (dragging) 1f else 0f,
+        animationSpec = spring(dampingRatio = 0.8f, stiffness = 320f),
+        label = "navDragTint"
+    )
+    val accent = AccentIndigo
     // ★★2026-11-06 撤掉胶囊的「点击先缩到 0.86 再弹回」（用户：「按下去的反馈
     //   有点不太好看」）。那个动画和手指没有关系 —— 手指还没松就已经缩了，
     //   松手再弹一次，等于按一下反应两回。现在胶囊只负责两件事：
@@ -523,8 +546,22 @@ fun GlassBottomBar(
                 },
             verticalAlignment = Alignment.CenterVertically
         ) {
-            tabs.forEach { t ->
+            tabs.forEachIndexed { idx, t ->
                 val active = t == current
+
+                // 拖动染色权重：胶囊中心（浮点索引）离这一格越近越蓝。
+                // ★读 dragPos（State）而不是 indicator.value：
+                //   onDrag 里写 dragPos 会立刻触发重组；indicator.snapTo 是 launch 出去的，
+                //   读它可能慢一帧 ⇒ 蓝色会比胶囊滞后，"跟手感"就毁了。
+                val dragWeight = (1f - kotlin.math.abs(dragPos - idx.toFloat()))
+                    .coerceIn(0f, 1f) * tintStrength
+                // 图标/文字基色：未拖动时完全按原来的选中态；拖动时向强调色插值。
+                val baseIcon = if (active) Ink else MaterialTheme.colorScheme.onSurfaceVariant
+                val tintedIcon = androidx.compose.ui.graphics.lerp(baseIcon, accent, dragWeight)
+                val baseLabel = if (active) Ink else MaterialTheme.colorScheme.onSurfaceVariant
+                val tintedLabel = androidx.compose.ui.graphics.lerp(baseLabel, accent, dragWeight)
+                // 选中态原本是 Bold；拖动时正在被染到的那格也加粗，反馈更明确
+                val labelWeight = if (active || dragWeight > 0.5f) FontWeight.Bold else FontWeight.Normal
 
                 // ══════════════════════════════════════════════════════════
                 //  ★★★2026-11-07 第六版按压反馈（用户：「把按压底删掉，不需要。
@@ -596,8 +633,7 @@ fun GlassBottomBar(
                     Icon(
                         imageVector = t.icon,
                         contentDescription = t.label,
-                        tint = if (active) Ink
-                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = tintedIcon,
                         modifier = Modifier
                             .size(21.dp)
                             .graphicsLayer {
@@ -611,9 +647,8 @@ fun GlassBottomBar(
                     Text(
                         text = t.label,
                         fontSize = 10.sp,
-                        color = if (active) Ink
-                        else MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
+                        color = tintedLabel,
+                        fontWeight = labelWeight,
                         modifier = Modifier.graphicsLayer {
                             translationY = lift.dp.toPx() * 0.5f
                         }
