@@ -1,8 +1,8 @@
 {
-  "tag": "v1.1.2.2",
-  "version": "1.1.2.2",
-  "apk": "tuxiaoji-v1.1.2.2.apk",
-  "url": "https://github.com/NiUKinGDoM/xixi-hiking-note/releases/download/v1.1.2.2/tuxiaoji-v1.1.2.2.apk",
-  "notes": "【优化】\n- 底栏染色重做：换成更亮的正蓝（不再是偏紫的靛蓝）\n- 胶囊边缘碰到哪一格，那一格立刻染蓝；按住时原来那格先褪色，松手后落点那格保持蓝\n- 拖动时胶囊左右两侧有一道折射光边（中间没有），松手后自动消失",
-  "published": "2026-12-03T23:47:50"
+  "tag": "v1.1.2.3",
+  "version": "1.1.2.3",
+  "apk": "tuxiaoji-v1.1.2.3.apk",
+  "url": "https://github.com/NiUKinGDoM/xixi-hiking-note/releases/download/v1.1.2.3/tuxiaoji-v1.1.2.3.apk",
+  "notes": "【修复】\n- 删掉上一版底栏胶囊两侧的折射光边\n- 云端备份恢复的确认文案改成和实际行为一致（同 id 以云端为准），不再误称「取较新的」\n- 修好发版脚本找不到官网项目时静默跳过的问题（第四更新源不会再悄悄丢掉）\n\n【说明】\n- 这版界面只有底栏光边被去掉，其余不变",
+  "published": "2026-12-04T00:14:11"
 }
