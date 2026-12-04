@@ -1,8 +1,8 @@
 {
-  "tag": "v1.1.2.8",
-  "version": "1.1.2.8",
-  "apk": "tuxiaoji-v1.1.2.8.apk",
-  "url": "https://github.com/NiUKinGDoM/xixi-hiking-note/releases/download/v1.1.2.8/tuxiaoji-v1.1.2.8.apk",
-  "notes": "【优化】\n- 列表页悬浮添加钮换成真折射液态玻璃（和底栏、待办 app 同款材质，不再是没有折射的假玻璃）\n- 位置抬高到「概览页我的里程碑」那一行的高度，并往里留了边距不再贴边",
-  "published": "2026-12-04T17:50:25"
+  "tag": "v1.1.2.9",
+  "version": "1.1.2.9",
+  "apk": "tuxiaoji-v1.1.2.9.apk",
+  "url": "https://github.com/NiUKinGDoM/xixi-hiking-note/releases/download/v1.1.2.9/tuxiaoji-v1.1.2.9.apk",
+  "notes": "【优化】\n- 悬浮添加钮改为可拖动（松手记住位置）；修一进计划页/记录页闪退（采样源自引用）",
+  "published": "2026-12-04T19:45:49"
 }
