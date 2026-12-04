@@ -12,6 +12,10 @@ package com.xixi.hiking.nativeapp.ui.settings
  * 条目写"用户看得见的变化"，不写内部实现。
  */
 val NativeChangelog: List<Pair<String, String>> = listOf(
+    "v1.1.2.9" to
+        "【优化】\n" +
+        "- 悬浮添加钮改为可拖动（松手记住位置）；修一进计划页/记录页闪退（采样源自引用）\n",
+
     "v1.1.2.8" to
         "【优化】\n" +
         "- 列表页悬浮添加钮换成真折射液态玻璃（和底栏、待办 app 同款材质，不再是没有折射的假玻璃）\n" +

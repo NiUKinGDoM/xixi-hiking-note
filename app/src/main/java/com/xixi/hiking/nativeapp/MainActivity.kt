@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
@@ -52,6 +53,7 @@ import com.xixi.hiking.nativeapp.data.PlannedTripEntity
 import com.xixi.hiking.nativeapp.data.RecordEntity
 import com.xixi.hiking.nativeapp.ui.AppTab
 import com.xixi.hiking.nativeapp.ui.GlassBottomBar
+import com.xixi.hiking.nativeapp.ui.PageFabSlot
 import com.xixi.hiking.nativeapp.ui.TopBarHeight
 import com.xixi.hiking.nativeapp.ui.TopGlassBar
 import com.xixi.hiking.nativeapp.ui.glassSource
@@ -261,6 +263,9 @@ private fun AppRoot(
 ) {
     val context = LocalContext.current
     val hazeState = remember { HazeState() }
+    // ★★2026-12-04 页面级悬浮添加钮的登记位（计划页 / 记录页共用）。
+    //   位置读取 / 拖动 / 保存全在 ui/PageFab.kt 的 PageFabSlot 里，这里只留一个空壳。
+    val pageFab = remember { com.xixi.hiking.nativeapp.ui.PageFabState() }
 
     val db = remember {
         // ★必须走 buildDatabase()：它带 MIGRATION_2_3。
@@ -605,6 +610,12 @@ private fun AppRoot(
                 .fillMaxSize()
                 .let { m -> if (bgBlur > 0.05f) m.blur(bgBlur.dp) else m }
         ) {
+            // ★页面级悬浮添加钮的登记位：页面写「要不要 / 点了干什么」，
+            //   真正的钮画在 host 之外（见下面的 PageFabButton），
+            //   这样它能安全采样 contentBackdrop 做真折射 —— 见 PageFab.kt 顶部说明。
+            androidx.compose.runtime.CompositionLocalProvider(
+                com.xixi.hiking.nativeapp.ui.LocalPageFab provides pageFab
+            ) {
             Box(modifier = Modifier.fillMaxSize()) {
                 // ★背景：渐变（+ 静态光斑给 backdrop 采样）。
                 //   ★用 Canvas 直绘（而不是 Box+Brush）是为了让同一段画法能被 bgBackdrop
@@ -815,6 +826,13 @@ private fun AppRoot(
             }   // ← 闭合「内容 Column」
         }       // ← 闭合「背景 + 内容」Box
         }       // ← 闭合 LiquidBackdropHost（它包住了 背景+内容，作为玻璃采样源）
+        }       // ← 闭合 LocalPageFab 的 provider
+
+        // ★★页面级悬浮添加钮（计划页 / 记录页的列表视图）★2026-12-04
+        //   必须画在 LiquidBackdropHost **之后**（和底栏同层）：在这里它不在被录成
+        //   contentBackdrop 的子树里，采样内容才不会递归（画在页面里会直接闪退）。
+        //   位置读取 / 拖动 / 存盘 / 弹窗期间让位，全在 ui/PageFab.kt 的 PageFabSlot。
+        PageFabSlot(state = pageFab, backdrop = backdrop)
 
         // ★★顶栏（浮层 · 真模糊 · 羽化）：
         //   和底栏一样画在采样源**之后**。内容从它底下轧过去，被糊掉 + 渐隐，

@@ -52,7 +52,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.zIndex
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
@@ -69,9 +68,8 @@ import com.xixi.hiking.nativeapp.data.Prefs
 import com.xixi.hiking.nativeapp.ui.GlassConfirm
 import com.xixi.hiking.nativeapp.ui.theme.Radii
 import com.xixi.hiking.nativeapp.ui.glassPanel
-import com.xixi.hiking.nativeapp.ui.liquid.LocalContentBackdrop
 import com.xixi.hiking.nativeapp.ui.liquid.liquidGlassChip
-import com.xixi.hiking.nativeapp.ui.liquid.liquidGlassSurface
+import com.xixi.hiking.nativeapp.ui.RegisterPageFab
 import com.xixi.hiking.nativeapp.ui.theme.AccentIndigo
 import com.xixi.hiking.nativeapp.ui.theme.LocalIsDark
 import dev.chrisbanes.haze.HazeState
@@ -196,6 +194,15 @@ fun PlansScreen(
     //   那 96dp 就是底部那片死区 —— 内容滚到底硬断在那儿，看着像压了一块遮罩。
     //   现在整页一个 verticalScroll，尾巴留 120dp 给浮起的底栏。
     androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
+    // ★★2026-12-04 悬浮添加钮：只在「列表视图」要（日历视图收起来）。
+    //   ★钮本身不画在这里 —— 页面内部会被录成 contentBackdrop，钮若也在里面
+    //     再采样 contentBackdrop 就是"采样自己"⇒ 首帧闪退（用户实测过）。
+    //     现在页面只登记，钮由 AppRoot 画在录制宿主的**外面**（同底栏那层）。
+    RegisterPageFab(
+        visible = !calendarView,
+        label = "添加计划",
+        onClick = onNew
+    )
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -583,39 +590,11 @@ fun PlansScreen(
         }
 
         // ═══════════════════════════════════════════════════════════
-        //  ★★2026-12-04 悬浮添加圆钮（照待办 app 的做法）
-        //   52dp **真折射液态玻璃**圆钮，浮在底栏上方右侧。
-        //   ★用户反馈第一版「没有 liquid 效果、太靠边」——
-        //     改用 liquidGlassSurface + LocalContentBackdrop（整页内容），
-        //     和底栏、待办 app 同一套真折射材质；横向留 18dp 不再贴边。
-        //   offset 越过底栏：60dp + padding 20dp + 间隙 14dp ≈ 94dp。
+        //  ★★2026-12-04 悬浮添加圆钮
+        //   已挪到 AppRoot 浮层（ui/PageFab.kt），本页只负责在上面
+        //   RegisterPageFab(...) 登记「列表视图要一个添加钮」。
+        //   历史教训：钮画在页面内部 + 采样 contentBackdrop = 首帧闪退。
         // ═══════════════════════════════════════════════════════════
-        if (!calendarView) {
-            val addBd = LocalContentBackdrop.current
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .offset(y = 324.dp, x = (-18).dp)
-                    .zIndex(3f)
-                    .size(52.dp)
-                    .liquidGlassSurface(
-                        backdrop = addBd, corner = 26, refract = 12f, depth = true,
-                        frost = if (isDark) 0.08f else 0.06f,
-                        veilAlpha = if (isDark) 0.30f else 0.24f,
-                        tint = if (isDark) Color(0xFF8FA6DC) else Color(0xFFDCE6FF),
-                        tintAlpha = 0.04f, topHighlight = true,
-                        showShadow = false, edgeWidth = 0.4f
-                    )
-                    .safeClickable(onClickLabel = "添加计划", onClick = onNew),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    Icons.Outlined.Add, contentDescription = null,
-                    tint = if (isDark) Color(0xFFC7D2FE) else Color(0xFF4338CA),
-                    modifier = Modifier.size(26.dp)
-                )
-            }
-        }
     }
     }
 

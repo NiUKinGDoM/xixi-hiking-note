@@ -326,7 +326,20 @@ fun Modifier.liquidGlassSurface(
         return@composed this.staticGlassSurface(corner, isDark, veil, tint, tintAlpha, pressed)
     }
 
-    val bd = LiquidGlass.resolve(backdrop)
+    // ★★2026-12-04 自采样兜底 —— 计划页 / 记录页闪退的根因就是它。
+    //
+    //   浮层玻璃（底栏、顶层弹窗）拿 `LocalContentBackdrop` 采样是对的：它们画在
+    //   [LiquidBackdropHost] 子树的**外面**，是录制结果的"兄弟"。
+    //   但页面内部的玻璃（卡片 / 悬浮按钮）本身就活在那棵子树里 —— 一旦它也拿
+    //   contentBackdrop，就等于「在录制自己的过程中再去绘制自己」：
+    //   GraphicsLayer 递归 ⇒ 首帧直接崩（用户看到的就是"一进页面就闪退"）。
+    //
+    //   这里用引用比较自动兜住：在内容层内 + 采样源正是 contentBackdrop ⇒ 换成空
+    //   backdrop（染色和高光还在，只是不采样背景）。不崩是底线，视觉上正确用法
+    //   仍应传 `LocalLiquidBackdrop`。
+    val selfSampling = LocalInContentLayer.current &&
+        backdrop != null && backdrop === LocalContentBackdrop.current
+    val bd = if (selfSampling) emptyBackdrop() else LiquidGlass.resolve(backdrop)
     val shape: Shape = remember(corner) { RoundedCornerShape(corner.dp) }
     val shapeProvider = remember(shape) { { shape } }
 
