@@ -281,6 +281,30 @@ private fun AppRoot(
     //   上一轮我把「返回时自动跳记录页」理解成了「默认要记录页」，改反了。
     //   现在的口径：启动就是概览；返回键只负责退出（双击确认），不再偷偷切页。
     var tab by remember { mutableStateOf(AppTab.OVERVIEW) }
+
+    // ══════════════════════════════════════════════════════════════════
+    //  ★★2026-12-05 切页时**立刻**把悬浮添加钮收掉
+    //
+    //  用户：「添加按钮，在我划到其他页面时候，它还是会等一两秒才消失」。
+    //  根因不是底栏慢，是那个钮的可见性只由「页面 Dispose」来关：
+    //    · AnimatedContent 切页有 280ms 进 / 240ms 退，旧页要等退场动画跑完
+    //      才离开组合，onDispose 才执行；
+    //    · 这期间旧页每帧重组都会走一次 SideEffect，把 visible 重新写回 true ——
+    //      我们等于在跟一个还在呼吸的页面抢这个开关。
+    //    慢一点的设备上叠上掉帧，就是用户看到的「等一两秒」。
+    //
+    //  ⇒ 在改 tab 的**同一个同步块**里先把登记清掉（连 token 一起清，
+    //    旧页之后的 SideEffect 因为 token 不匹配就再也写不回来了）。
+    //    新页（记录/计划）会在同一帧重组时重新登记，所以不会闪一下再回来。
+    // ══════════════════════════════════════════════════════════════════
+    val switchTab: (AppTab) -> Unit = { t ->
+        if (t != tab) {
+            pageFab.visible = false
+            pageFab.token = null
+            pageFab.onClickRef = null
+            tab = t
+        }
+    }
     var selected by remember { mutableStateOf<RecordEntity?>(null) }
     // ★顶栏标题可自定义（Web 版同功能：点标题改名，最多 20 字，重启保留）
     //
@@ -712,8 +736,8 @@ private fun AppRoot(
                                     val idx = tabList.indexOf(tab)
                                     // 阈值 72dp：小于这个位移当作误触，不切页
                                     val t = 72.dp.toPx()
-                                    if (total <= -t && idx < tabList.lastIndex) tab = tabList[idx + 1]
-                                    else if (total >= t && idx > 0) tab = tabList[idx - 1]
+                                    if (total <= -t && idx < tabList.lastIndex) switchTab(tabList[idx + 1])
+                                    else if (total >= t && idx > 0) switchTab(tabList[idx - 1])
                                 }
                             )
                         }
@@ -754,10 +778,10 @@ private fun AppRoot(
                         onOpenRecord = { selected = it },
                         onOpenMilestones = { showMilestones = true },
                         plans = plans,
-                        onGoPlans = { tab = AppTab.PLANS },
-                        onGoBackup = { tab = AppTab.SETTINGS },
+                        onGoPlans = { switchTab(AppTab.PLANS) },
+                        onGoBackup = { switchTab(AppTab.SETTINGS) },
                         // 引导卡主按钮：去记录页写第一条（对齐 Web welcomeGoBtn）
-                        onGoRecords = { tab = AppTab.RECORDS },
+                        onGoRecords = { switchTab(AppTab.RECORDS) },
                         topInset = pageTopInset
                     )
                     // ★山册是记录页里的「视图切换」，不是二级页 —— 底栏始终在
@@ -872,7 +896,7 @@ private fun AppRoot(
                     // ★2026-11-03 再点当前 tab = 滚回顶部（与 Web switchTab 同款）
                     com.xixi.hiking.nativeapp.ui.TabReselect.tick.intValue++
                 } else {
-                    tab = t
+                    switchTab(t)
                 }
             },
             // ★悬浮添加钮：位置/外观全在底栏内部（与待办 app 同一处）。
@@ -977,7 +1001,7 @@ private fun AppRoot(
                     onClick = {
                         showMigrateAsk = false
                         autoOpenImport = true
-                        tab = AppTab.SETTINGS
+                        switchTab(AppTab.SETTINGS)
                     }
                 )
                 androidx.compose.foundation.layout.Spacer(Modifier.height(8.dp))
@@ -1211,7 +1235,7 @@ private fun AppRoot(
                 showPlan = false
                 doneRecordId = rec.id
                 donePlanName = t.name
-                tab = AppTab.RECORDS     // 跟 Web 版一致：自动切到记录页
+                switchTab(AppTab.RECORDS)     // 跟 Web 版一致：自动切到记录页
             } catch (e: Throwable) {
                 android.util.Log.e("hiking", "计划转记录失败", e)
             }
@@ -1261,7 +1285,7 @@ private fun AppRoot(
             message = "到日子没去的：$label。\n去计划页改个日期或删掉吧。",
             confirmText = "去处理",
             cancelText = "忽略",
-            onConfirm = { overdueCare = null; tab = AppTab.PLANS },
+            onConfirm = { overdueCare = null; switchTab(AppTab.PLANS) },
             onCancel = { overdueCare = null }
         )
     }
