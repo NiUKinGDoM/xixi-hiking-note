@@ -12,6 +12,11 @@ package com.xixi.hiking.nativeapp.ui.settings
  * 条目写"用户看得见的变化"，不写内部实现。
  */
 val NativeChangelog: List<Pair<String, String>> = listOf(
+    "v1.1.2.5" to
+        "【修复】\n" +
+        "- 上一版改了隐私政策和免责声明，但漏了更新条款版本号 —— 老用户打开不会重新看到同意弹窗，" +
+        "等于政策改了却没告知。这版补上（条款版本 2026-12-04），打开会重新征求一次同意。\n",
+
     "v1.1.2.4" to
         "【新增】\n" +
         "- 「关于应用」加回 GitHub 和官方网站两个入口，一行横排，点一下用浏览器打开\n" +

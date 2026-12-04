@@ -51,8 +51,14 @@ import com.xixi.hiking.nativeapp.ui.theme.DangerRed
  * ★2026-11-07：应用正式定名「徒步小记」、隐私政策与免责声明按当前版本重写
  * （权限清单对齐 Manifest、崩溃诊断改为"本机生成不自动上传"），
  * 因此版本号跟着跳到今天 —— 老用户下次打开会重新看到一次同意弹窗，这是政策要求的。
+ *
+ * ★2026-12-04：联网行为描述更新（更新检查改为"官网优先、GitHub 兜底"）、
+ * 免责声明补网页版停更说明、仓库地址改为原生版 xixi-hiking-note。
+ * 经用户确认后 bump 到今天，老用户重新征求一次同意。
+ *
+ * ⚠️ 规矩：每次改隐私政策/免责声明，先跟用户确认内容，再 bump 这个版本号 + 更新日期。
  */
-const val LEGAL_VERSION = "2026-11-07"
+const val LEGAL_VERSION = "2026-12-04"
 
 /**
  * 使用前确认 —— ★★2026-11-04 按 Web `showLegalConsentModal` 重做。

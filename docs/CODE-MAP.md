@@ -38,7 +38,7 @@
 | `ui/GlassPickers.kt` | 515 | `GlassDateTimePicker`、`StepArrow`、`Stepper`、`MoodWeatherPicker`、`PickerField`、`parseToCalendar`、`emojiOf` |
 | `ui/GlassWidgets.kt` | 403 | `GlassTextField`、`GlassButton`、`GlassConfirm`、`GlassSegmented`、`FieldLabel`、`DialogTitle`、`DialogMessage`、`DialogCloseBar` |
 | `ui/GlobalSearchBar.kt` | 119 | `GlobalSearchBar` |
-| `ui/LegalConsent.kt` | 289 | `LegalConsentScreen`、`LegalLinkLine`、`buildCheckText`、`buildStateTitle` |
+| `ui/LegalConsent.kt` | 295 | `LegalConsentScreen`、`LegalLinkLine`、`buildCheckText`、`buildStateTitle` |
 | `ui/SafeTap.kt` | 147 | `safeClickable`、`safeCombinedClickable` |
 | `ui/Toast.kt` | 188 | `AppToastHost` |
 | `ui/liquid/LiquidGlass.kt` | 1402 | `LiquidBackdropHost`、`liquidGlassSurface`、`glassBar`、`LocalDark`、`glassPill`、`androidx`、`glassStatic`、`staticGlassSurface` … |
@@ -58,7 +58,7 @@
 | `ui/records/RecordListScreen.kt` | 932 | `RecordListScreen`、`RecordRow`、`RoundIconButton`、`RecordsGuideCard`、`SmallPill`、`PagerButton`、`SortHeader` |
 | `ui/settings/AboutDialogs.kt` | 945 | `Clause`、`LegalClauseCard`、`DocDialog`、`PrivacyPolicyDialog`、`DisclaimerDialog`、`ChangelogDialog`、`VersionBlock`、`parseChangelogBody` … |
 | `ui/settings/CloudBackupsDialog.kt` | 292 | `CloudBackupsDialog` |
-| `ui/settings/FullChangelog.kt` | 746 |  |
+| `ui/settings/FullChangelog.kt` | 751 |  |
 | `ui/settings/LocalBackupsDialog.kt` | 320 | `LocalBackupsDialog`、`agoText` |
 | `ui/settings/PhotoUsageDialog.kt` | 315 | `PhotoUsageDialog`、`sizeParts` |
 | `ui/settings/SettingsComponents.kt` | 412 | `indigoColor`、`SettingsGroup`、`SettingsItem`、`GlassSwitch`、`GridGlassButton` |
@@ -70,4 +70,4 @@
 | `ui/theme/Design.kt` | 130 |  |
 | `ui/theme/Theme.kt` | 277 | `AppTextScale`、`HikingTheme` |
 
-**合计 65 个文件、25077 行**
+**合计 65 个文件、25088 行**
