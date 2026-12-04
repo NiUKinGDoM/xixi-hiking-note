@@ -883,9 +883,10 @@ private fun AppRoot(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
-                // ★横向留白 40 → 14dp（2026-12-04 对齐待办 app）：
-                //   底栏变宽，悬浮钮的右边缘才能和待办一样贴在同一条线上。
-                .padding(horizontal = 14.dp, vertical = 10.dp)
+                // ★★2026-12-04 横向留白回到原来的 40dp（上一版对齐待办收成了 14dp，
+                //   底栏一下横跨整屏，用户：「底栏比之前大，看着不协调」）。
+                //   尺寸即观感：高度 60 + 左右各 40 的悬浮窄条才是这个工程一直的样子。
+                .padding(horizontal = 40.dp, vertical = 10.dp)
         )
     }
 
