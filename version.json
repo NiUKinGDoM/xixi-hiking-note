@@ -1,8 +1,8 @@
 {
-  "tag": "v1.1.2.3",
-  "version": "1.1.2.3",
-  "apk": "tuxiaoji-v1.1.2.3.apk",
-  "url": "https://github.com/NiUKinGDoM/xixi-hiking-note/releases/download/v1.1.2.3/tuxiaoji-v1.1.2.3.apk",
-  "notes": "【修复】\n- 删掉上一版底栏胶囊两侧的折射光边\n- 云端备份恢复的确认文案改成和实际行为一致（同 id 以云端为准），不再误称「取较新的」\n- 修好发版脚本找不到官网项目时静默跳过的问题（第四更新源不会再悄悄丢掉）\n\n【说明】\n- 这版界面只有底栏光边被去掉，其余不变",
-  "published": "2026-12-04T00:14:11"
+  "tag": "v1.1.2.4",
+  "version": "1.1.2.4",
+  "apk": "tuxiaoji-v1.1.2.4.apk",
+  "url": "https://github.com/NiUKinGDoM/xixi-hiking-note/releases/download/v1.1.2.4/tuxiaoji-v1.1.2.4.apk",
+  "notes": "【新增】\n- 「关于应用」加回 GitHub 和官方网站两个入口，一行横排，点一下用浏览器打开\n\n【优化】\n- 应用内下载失败后改用浏览器打开官网下载页（自动选最快通道，比 GitHub 页面好懂）\n- 隐私政策、免责声明同步现状：官网是更新首选源、仓库地址改成原生版的、标注网页版已停更",
+  "published": "2026-12-04T12:31:45"
 }
