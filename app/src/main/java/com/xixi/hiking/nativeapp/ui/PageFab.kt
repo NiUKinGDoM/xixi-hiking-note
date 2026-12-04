@@ -22,7 +22,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -209,7 +208,14 @@ fun PageFabButton(
             .pointerInput(Unit) {
                 val d = density.density
                 awaitEachGesture {
-                    awaitFirstDown(requireUnconsumed = false)
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    // ★★2026-12-04 DOWN 就吃掉，别等判定拖动。
+                    //   踩过的坑：不吃 DOWN 的话，事件会继续往下层传 ——
+                    //   页面的 verticalScroll 拿到 MOVE 后先消费，本钮的
+                    //   `positionChange()` 就恒为 0（它默认忽略已消费事件）：
+                    //   于是怎么拖都判不出位移，抬手被当成「点击」，直接弹出新建。
+                    //   钮只有 52dp，吃掉这点的滑动不影响列表。
+                    down.consume()
                     var dragged = false
                     var finished = false   // true = 正常抬手（不是被系统打断）
                     while (true) {
@@ -222,7 +228,11 @@ fun PageFabButton(
                             finished = true
                             break
                         }
-                        val delta = ch.positionChange()
+                        // ★★手算位移，不用 positionChange()：
+                        //   它默认「事件已被消费 → 返回 0」。这个钮在浮层最上层，
+                        //   祖先谁先 consume 一下，位移就永远读成 0 ——
+                        //   表现正是「拖不动、抬手还被当成点击」。
+                        val delta = ch.position - ch.previousPosition
                         if (!dragged && delta.getDistance() > viewConfiguration.touchSlop) {
                             dragged = true
                         }
