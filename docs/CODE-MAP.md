@@ -20,7 +20,7 @@
 | `data/Milestones.kt` | 236 | `itemsOf`、`normalizePeakName`、`normWeather`、`parseRecordDate`、`milestoneStats`、`milestoneProgress`、`milestoneDone`、`milestoneProgressText` |
 | `data/MtnMerge.kt` | 115 |  |
 | `data/Net.kt` | 38 |  |
-| `data/Notifier.kt` | 163 |  |
+| `data/Notifier.kt` | 174 |  |
 | `data/Photo.kt` | 159 |  |
 | `data/PhotoMaintenance.kt` | 90 |  |
 | `data/PlanAlarm.kt` | 196 |  |
@@ -28,7 +28,7 @@
 | `data/RelativeTime.kt` | 32 |  |
 | `data/SecretBox.kt` | 101 |  |
 | `data/Trace.kt` | 77 |  |
-| `data/Updater.kt` | 350 |  |
+| `data/Updater.kt` | 310 |  |
 | `data/WebDavClient.kt` | 509 |  |
 | `ui/AppChrome.kt` | 998 | `pillScale`、`GlassBottomBar`、`featherAlpha`、`featherBrush`、`TopGlassBar`、`FpsPill`、`rememberFps`、`rememberFpsStat` |
 | `ui/Aurora.kt` | 205 | `AuroraLayer`、`Spot`、`seg`、`smooth` |
@@ -58,7 +58,7 @@
 | `ui/records/RecordListScreen.kt` | 932 | `RecordListScreen`、`RecordRow`、`RoundIconButton`、`RecordsGuideCard`、`SmallPill`、`PagerButton`、`SortHeader` |
 | `ui/settings/AboutDialogs.kt` | 945 | `Clause`、`LegalClauseCard`、`DocDialog`、`PrivacyPolicyDialog`、`DisclaimerDialog`、`ChangelogDialog`、`VersionBlock`、`parseChangelogBody` … |
 | `ui/settings/CloudBackupsDialog.kt` | 292 | `CloudBackupsDialog` |
-| `ui/settings/FullChangelog.kt` | 751 |  |
+| `ui/settings/FullChangelog.kt` | 761 |  |
 | `ui/settings/LocalBackupsDialog.kt` | 320 | `LocalBackupsDialog`、`agoText` |
 | `ui/settings/PhotoUsageDialog.kt` | 315 | `PhotoUsageDialog`、`sizeParts` |
 | `ui/settings/SettingsComponents.kt` | 412 | `indigoColor`、`SettingsGroup`、`SettingsItem`、`GlassSwitch`、`GridGlassButton` |
@@ -70,4 +70,4 @@
 | `ui/theme/Design.kt` | 130 |  |
 | `ui/theme/Theme.kt` | 277 | `AppTextScale`、`HikingTheme` |
 
-**合计 65 个文件、25088 行**
+**合计 65 个文件、25069 行**

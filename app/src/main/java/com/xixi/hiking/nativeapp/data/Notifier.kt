@@ -45,7 +45,15 @@ object Notifier {
         nm.createNotificationChannel(
             NotificationChannel(
                 CHANNEL_ID, CHANNEL_NAME, NotificationManager.IMPORTANCE_DEFAULT
-            ).apply { description = "计划到期与备份提醒" }
+            ).apply {
+                description = "计划到期与备份提醒"
+                // ★★2026-12-04 补震动：原来渠道用 IMPORTANCE_DEFAULT 但没开震动，
+                //   通知只有声音、手机不震 —— 用户说"该有的通知震动完整加上"。
+                //   .enableVibration(true) 让渠道本身允许震动（用户仍可在系统设置里关）；
+                //   长振一次（300ms）比系统默认短震更容易在口袋里感知到。
+                enableVibration(true)
+                vibrationPattern = longArrayOf(0, 300)
+            }
         )
     }
 
@@ -115,6 +123,9 @@ object Notifier {
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            // ★2026-12-04：Android 8 以下没有渠道概念，震动要靠这里设；
+            //   Android 8+ 以渠道为准，这里设了也不冲突。
+            .setVibrate(longArrayOf(0, 300))
             .apply { if (pi != null) setContentIntent(pi) }
             .build()
         // ★2026-11-05 Lint 抓到：直接 notify 没有检查 POST_NOTIFICATIONS。

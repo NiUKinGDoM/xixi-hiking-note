@@ -44,47 +44,28 @@ object Updater {
     private const val RELEASES_API =
         "https://api.github.com/repos/NiUKinGDoM/xixi-hiking-note/releases?per_page=30"
 
-    /**
-     * ★★★2026-11-09 新增：版本清单（**主**检查源）
-     *
-     * 实测结论：手机直连 `api.github.com` 在国内基本不通 ——
-     * 本机 curl 三次全是 1ms 断连（HTTP=000），只有挂代理才通。
-     * 这就是"检测更新老是失败"的真正原因，不是代码问题。
-     *
-     * ⇒ 改读 jsDelivr 上的 `version.json`（仓库根的一个 1KB 静态文件）：
-     *    · 国内可直连（实测 1.3s），海外也快
-     *    · 发布脚本发完版会自动改写这个文件并 push，再调 purge 清缓存
-     *    · 拿不到时（CDN 故障/文件缺失）自动回退 GitHub API
-     *
-     * 文件格式见 `tools/release.py` 的 write_version_json()。
-     */
-    private const val VERSION_JSON =
-        "https://cdn.jsdelivr.net/gh/NiUKinGDoM/xixi-hiking-note@main/version.json"
+    // ★★2026-12-04 删掉 jsDelivr 三节点（VERSION_HOSTS）。
+    //
+    //  历史：2026-11-16 发现 jsDelivr 会缓存脏数据（能读到、但是旧版本），
+    //  当时加了三节点轮询来对抗。但实测下来这是**错的解法**：
+    //    · 三个节点同属 jsDelivr 一套基础设施，会一起脏 —— 2026-11-16 连 purge 4 次
+    //      反而三个全变旧；2026-12-04 又出现 cdn=1.1.2.4、fastly/gcore=1.1.2.3。
+    //    · 脏数据比"读不到"更坏：能正常解析，App 一比就判"已是最新"，用户永远收不到更新。
+    //    · 官网 CF Pages（下面的 VERSION_JSON_SITE）从 11-16 起就是第一顺位，
+    //      国内直连、发版自动同步、实测从不脏 —— 它才是那个"更稳定的源"。
+    //
+    //  结论：jsDelivr 三个是同一套不可靠基础设施的冗余，留着只会拖慢检查
+    //  （官网没命中时要串行等 3×8s 超时）并制造困惑。删掉。
+    //  新链路：**官网（唯一静态源）→ GitHub API（最后兜底）**。
+    //  ⚠️ VERSION_JSON 常量也一并删了，别留死角。
 
     /**
-     * ★★2026-11-16 多节点：单个 jsDelivr 节点的缓存可能**脏**（能读到、但是旧版本）。
+     * ★★2026-12-04 唯一的静态更新源：官网（Cloudflare Pages）。
      *
-     * 实测事故：发完 v1.1.1.8 后，GitHub 仓库里已经是新版，但 fastly/gcore 两个节点
-     * 还停在 v1.1.1.7；连 purge 4 次之后甚至三个节点全变旧。
-     *
-     * 这比"读不到"更隐蔽 —— 旧数据能被正常解析，App 拿它一比就判"已是最新"，
-     * 用户永远收不到更新且**没有任何报错**。
-     *
-     * 解法：三节点轮询，任何一个给出比本机新的版本就立刻信它；
-     * 明显比本机旧的（缓存脏）跳过，不拿它下"已是最新"的结论。
-     * 三个都旧 → 返回 null，交给 GitHub API 兜底。
-     */
-    private val VERSION_HOSTS = listOf(
-        "cdn.jsdelivr.net", "fastly.jsdelivr.net", "gcore.jsdelivr.net"
-    )
-
-    /**
-     * ★★2026-11-16 第四个源：官网（Cloudflare Pages，国内直连、和 jsDelivr 完全独立）。
-     *
-     * 为什么必须有第二个独立 CDN：当天 jsDelivr 三个节点**同时**缓存了旧版本
-     * （仓库里已经是 v1.1.1.8，节点全是 v1.1.1.7），purge 4 次反而全变旧。
-     * 只要所有源都是 jsDelivr，就可能全军覆没。官网是另一套基础设施，
-     * 两个同时脏的概率极低。
+     * 为什么不用 jsDelivr：它三个节点同属一套基础设施，会一起缓存脏数据
+     * （仓库已是新版、节点还是旧的，purge 无效）—— 详见上面的删除说明。
+     * 官网 CF Pages 国内直连、发版脚本自动同步、实测从不脏。
+     * 官网万一不可用 → 回退 GitHub API（见 check()）。
      *
      * ⚠️ CF Pages 对不存在的路径返回「200 + 首页 HTML」（软 404）。
      *    这里解析 JSON 会抛异常并被 catch → 自然跳过，不会误判。
@@ -154,82 +135,61 @@ object Updater {
         //   离线时直接返回 Offline（中性状态），不发请求、不报"检查失败"。
         if (!Net.isOnline(ctx)) return Result.Offline
 
-        // ★2026-11-09 单一源（用户要求不搞双仓库，只看本仓库）
-        //
-        // ① 先读 jsDelivr 上的版本清单 —— 国内唯一稳定的一条路
+        // ★★2026-12-04 两级链路（不再有 jsDelivr）：
+        // ① 先读官网 version.json —— CF Pages 国内直连、发版自动同步、实测稳定
         jsonCheck()?.let { return it }
-        // ② CDN 不可用（网络/DNS/文件缺失）→ 退回 GitHub API
+        // ② 官网读不到 / 内容异常 → 退回 GitHub API（国内常不通，但作为最后兜底）
         return query(RELEASES_API)
     }
 
     /**
-     * 读 jsDelivr 上的 version.json。
+     * 读官网的 version.json（唯一的静态更新源）。
      *
-     * @return null = 这个源本身不可用（调用方去试下一个）；
+     * @return null = 官网不可用 / 内容异常（调用方回退 GitHub API）；
      *         UpToDate / Update = 源可用且给出了明确结论。
      */
     private fun jsonCheck(): Result? {
         val local = currentVersion()
-        // 只要有一个节点给出的版本 == 本机，就说明至少有个节点跟上了，
-        // 可以据此下"已是最新"的结论（而不是被某个旧节点带偏）。
-        var sawCurrent = false
+        // ★★2026-12-04 简化：只查官网一个源。
+        //   原来还有 jsDelivr 三节点轮询，但它们和官网是串行请求的 ——
+        //   官网一次命中时根本走不到它们；官网没命中时要白等 3×8s 超时，
+        //   而且三个节点同属一套基础设施、会同时缓存脏数据（见上方删除说明）。
+        //   现在：官网能读到就用它，读不到/脏了就回 null 交给 GitHub API。
+        return try {
+            // 官网 CF Pages 不加 query：实测带 query 对部分 UA 会 403
+            val req = Request.Builder().url(VERSION_JSON_SITE)
+                .header("Accept", "application/json").build()
+            client.newCall(req).execute().use { res ->
+                if (!res.isSuccessful) return null
+                // ★软 404 防护：CF Pages 对不存在的路径返回 200 + 首页 HTML。
+                //   JSON 解析会抛异常 → 被下面 catch 吞掉 → 回 GitHub API，不会误判。
+                val txt = res.body?.string() ?: return null
+                val o = JSONObject(txt)
+                val tag = o.optString("tag", "")
+                val apkUrl = o.optString("url", "")
+                if (tag.isBlank() || apkUrl.isBlank()) return null
 
-        // ★★2026-11-23 第 5 项（bug）：官网源**必须排第一**。
-        //   上周加第四源时把它放在最后 —— 四个源是串行请求的，每个超时 8s，
-        //   于是"官网一次就能拿到"的情况也要先干等 jsDelivr 三节点各 8s
-        //   （弱网下最坏 24s 才开始请求真正可靠的那个）。
-        //   官网 CF Pages 国内直连最快、且实测最稳（jsDelivr 三节点全脏时它是对的），
-        //   排第一能让绝大多数检查一次命中。
-        val urls = listOf(VERSION_JSON_SITE) + VERSION_HOSTS.map {
-            "https://$it/gh/NiUKinGDoM/xixi-hiking-note@main/version.json" +
-                "?t=" + (System.currentTimeMillis() / 3_600_000L)
-        }
-
-        for (url in urls) {
-            val host = try {
-                java.net.URI(url).host
-            } catch (e: Throwable) {
-                "unknown"
-            }
-            try {
-                // 单行写：链式换行时 Lint 的 SuspiciousIndentation 会误判这里的缩进
-                val req = Request.Builder().url(url).header("Accept", "application/json").build()
-                client.newCall(req).execute().use { res ->
-                    if (!res.isSuccessful) return@use
-                    val txt = res.body?.string() ?: return@use
-                    val o = JSONObject(txt)
-                    val tag = o.optString("tag", "")
-                    val apkUrl = o.optString("url", "")
-                    if (tag.isBlank() || apkUrl.isBlank()) return@use
-
-                    // ★节点比本机新 → 立刻信，不用等其余节点
-                    if (isNewer(tag, local)) {
-                        return Result.Update(
-                            Release(
-                                tag = tag, apkUrl = apkUrl,
-                                name = o.optString("version", ""),
-                                body = o.optString("notes", ""), isBeta = false
-                            )
+                when {
+                    isNewer(tag, local) -> Result.Update(
+                        Release(
+                            tag = tag, apkUrl = apkUrl,
+                            name = o.optString("version", ""),
+                            body = o.optString("notes", ""), isBeta = false
                         )
+                    )
+                    // 官网版本比本机旧 = 异常（官网发版自动同步，不该落后）。
+                    // 不拿它下"已是最新"，回 GitHub API 复核。
+                    isNewer(local, tag) -> {
+                        Log.i("hiking", "官网版本清单落后($tag)，改用 GitHub API 复核")
+                        null
                     }
-                    // ★节点比本机旧 = 缓存脏，跳过，绝不拿它下"已是最新"
-                    if (isNewer(local, tag)) {
-                        Log.i("hiking", "$host 的版本清单是旧的($tag)，跳过")
-                        return@use
-                    }
-                    // 到这里 tag == local
-                    sawCurrent = true
+                    else -> Result.UpToDate   // tag == local
                 }
-            } catch (e: Throwable) {
-                Log.i("hiking", "$host 版本清单不可用：${e.message}")
             }
+        } catch (e: Throwable) {
+            Log.i("hiking", "官网版本清单不可用，改用 GitHub API：${e.message}")
+            null
         }
-
-        // 有节点跟上当前版本 → 真的已是最新
-        if (sawCurrent) return Result.UpToDate
-        // 所有节点都比本机旧（全脏）→ 不轻信，交给 GitHub API 兜底
-        Log.i("hiking", "所有 CDN 节点的版本清单都落后，改用 GitHub API")
-        return null
     }
 
     /** 查一个仓库的发布列表，找出版本最高且比本机新的那条 */

@@ -4,7 +4,7 @@
 
 **Made by xixi 💛**
 
-> 💡 这个项目从 **2025 年 12 月 5 日** 的一次灵光开始。在那之前，它作为雏形已经迭代过**203版**；然后网页版（浏览器 / PWA 都能用）迭代了**316版**，后来用 Kotlin + Compose 重写了 Android 端 —— 也就是这个仓库，目前已迭代**149版**（vc149 / v1.1.2.5）。
+> 💡 这个项目从 **2025 年 12 月 5 日** 的一次灵光开始。在那之前，它作为雏形已经迭代过**203版**；然后网页版（浏览器 / PWA 都能用）迭代了**316版**，后来用 Kotlin + Compose 重写了 Android 端 —— 也就是这个仓库，目前已迭代**150版**（vc150 / v1.1.2.6）。
 > 两端共用同一套数据协议，备份可以互相导入。
 
 > 📌 当前版本以 [GitHub Releases](https://github.com/NiUKinGDoM/xixi-hiking-note/releases) 为准，每个版本都有完整的更新说明。
@@ -15,9 +15,9 @@
 
 > ### 🏠 **https://xixi-hiking-site.pages.dev**
 >
-> 项目介绍、功能截图、下载入口都在这里。
+> 项目介绍、**原生版功能截图**、下载入口都在这里。下载入口指向本仓库的最新原生版 APK。
 
-网页 / 桌面版：https://xixi-hiking.pages.dev —— 数据存在浏览器本地，不上传第三方。
+网页 / 桌面版：https://xixi-hiking.pages.dev —— **已停止更新**，仅保留给老用户继续使用；数据存在浏览器本地，不上传第三方。安卓请用原生版。
 
 ## 📱 下载 Android 版
 
@@ -90,7 +90,7 @@
 ## 🔒 隐私承诺
 
 - 记录与照片**只存本机**：没有账号、没有统计 SDK、没有广告
-- 联网只有三件事：① 查新版本（版本清单走 jsDelivr CDN、安装包走镜像或 GitHub，均在**中国境外**，不想跨境可离线使用）；
+- 联网只有三件事：① 查新版本（版本清单走**官网 Cloudflare Pages**（国内直连），官网不通才回 GitHub API；安装包走镜像或 GitHub，均在**中国境外**，不想跨境可离线使用）；
   ② 你自己配置的 **WebDAV**（数据同步到**你自己的**网盘，服务器在中国境内）；
   ③ 崩溃诊断只在本机生成，**不会自动上传**，只有你主动导出并发送时我们才看得到
 - **没有开发者服务器**，所以数据也无处上传
@@ -130,22 +130,27 @@ python tools/release.py                     # 出包 + 自动上传 Release + �
 任何一项红了就不许发。
 
 发布顺序（脚本已内置）：
-`bump` → `gate` → `assembleRelease` → `apkcheck/signpin/obfcheck` → `upload` → `promote` → **写 version.json + 刷新 jsDelivr 缓存 + push**
+`bump` → `gate` → `assembleRelease` → `apkcheck/signpin/obfcheck` → `upload` → `promote` → **写 version.json + 同步官网 + push + 等官网部署生效**
 
 > ★ 上传用的资产名是 **`tuxiaoji-vX.Y.Z.apk`（纯 ASCII）**。
 > GitHub 会把中文资产名里的中文字符剥掉，而 App 靠资产名识别安装包 —— 名字一坏，
 > 用户永远收不到更新且不报错。详见 `tools/ghrelease.py`。
 
-### 检查更新的链路（2026-11 重构）
+### 检查更新的链路（2026-12 重构）
 
 ```
-App ──① jsDelivr 上的 version.json（国内直连 ~0.25s）── 有新版？
-        └─② 拿不到 → 退回 GitHub API（境外，常常连不上，只作兜底）
+App ──① 官网 version.json（CF Pages，国内直连）── 有新版？
+        └─② 官网不通 → 退回 GitHub API（境外，常常连不上，只作兜底）
 下载 ──③ gh-proxy 镜像 → gh.xmly 镜像 → 官方直链（支持断点续传）
+         └─④ 应用内下载失败 → 浏览器打开官网 /download（自动选最快镜像）
 ```
+
+**为什么不用 jsDelivr**：它三个节点同属一套基础设施，会一起缓存脏数据
+（仓库已是新版、节点还是旧的，purge 无效）—— 2026-11-16 和 12-04 各出过一次事故。
+官网是独立的 Cloudflare Pages，国内直连、发版脚本自动同步、实测从不脏。
 
 **为什么不用 GitHub API 当主源**：国内直连 `api.github.com` 基本不通（实测 1 毫秒断连）。
-`version.json` 是仓库根的一个 1KB 静态文件，由 `release.py` 自动改写 + 主动 purge 缓存。
+`version.json` 由 `release.py` 发版时自动写到本仓库 + 官网仓库两处。
 
 ### 其他工具
 
@@ -197,8 +202,9 @@ python tools/map.py                        # 重新生成 docs/CODE-MAP.md
 | 146 | 145 | 1.1.2.2 |
 | 147 | 146 | 1.1.2.3 |
 | 148 | 147 | 1.1.2.4 |
-| 149 | 148 | **1.1.2.5** |
-| 150 | 149 | 1.1.2.6 |
+| 149 | 148 | 1.1.2.5 |
+| 150 | 149 | **1.1.2.6** |
+| 151 | 150 | 1.1.2.7 |
 
 ---
 

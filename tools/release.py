@@ -206,31 +206,45 @@ def write_version_json(tag, name, apk_url, notes, version):
     return p
 
 
-def purge_jsdelivr():
+def verify_site_version(tag, timeout=90):
     """
-    让 jsDelivr 立刻重新拉 version.json。
+    ★★2026-12-04 发版后验证**官网** version.json（现在唯一的静态更新源）。
 
-    jsDelivr 对 `@main` 分支引用最多缓存 12 小时 —— 不清的话，发完版
-    用户点"检测更新"还是旧版本，得等半天。purge 接口是公开的，一个 GET 就够。
+    原来这里 purge jsDelivr 三次（sleep 15s）+ verify 三个节点轮询（最多 120s），
+    发版白白多花 5~6 分钟。jsDelivr 源已经删了（缓存脏、不可靠），
+    那些等待全是白费。现在只等官网 CF Pages 部署出新版本 —— 一般几十秒内。
 
-    ★★2026-11-11 实测：**清一次不够**。同一个 version.json，三个边缘节点
-    可能返回三个不同版本（cdn → v1.1.1.1 / fastly → v1.1.1.2 / gcore → v1.1.1.4），
-    因为 purge 是异步传播的。所以这里连清 3 次、每次间隔 5 秒，把命中率拉高。
-    清完仍可能有个别节点滞后几十分钟 —— 影响到的是"部分用户暂时看不到新版"，
-    不会误报，可以接受。
+    ⚠️ 官网 CF Pages 对不存在路径返回 200 + 首页 HTML（软 404），
+       所以必须确认解析出的 tag 真的是本次版本，不能只看 HTTP 200。
     """
-    url = ("https://purge.jsdelivr.net/gh/NiUKinGDoM/xixi-hiking-note"
-           "@main/version.json")
-    import time as _t
-    for i in range(3):
+    import json
+    import time
+    import urllib.request
+
+    url = "https://xixi-hiking-site.pages.dev/version.json"
+    start = time.time()
+    attempt = 0
+    while time.time() - start < timeout:
+        attempt += 1
         try:
-            import urllib.request
-            with urllib.request.urlopen(url, timeout=10) as r:
-                print("✓ 已刷新 jsDelivr 缓存（第 %d 次，%s）" % (i + 1, r.status))
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=8) as r:
+                got = json.load(r).get("tag", "?")
+            if got == tag:
+                print("✓ 官网更新清单已生效：%s（第 %d 次，耗时 %ds）"
+                      % (tag, attempt, int(time.time() - start)))
+                return True
+            if attempt == 1 or got != "?":
+                print("· 官网清单当前是 %s，等 CF 部署..." % got)
         except Exception as e:
-            print("（第 %d 次刷新失败：%s）" % (i + 1, e))
-        if i < 2:
-            _t.sleep(5)
+            if attempt == 1:
+                print("· 官网清单暂时读不到（%s），等 CF 部署..." % str(e)[:40])
+        time.sleep(5)
+
+    print("⚠ 官网 version.json %ds 内没更新到 %s —— App 会回退 GitHub API。"
+          % (timeout, tag))
+    print("  可手动检查：https://xixi-hiking-site.pages.dev/version.json")
+    return False
 
 
 def publish(env, tag, title, apk, notes, repo):
@@ -398,54 +412,13 @@ def main():
             if not pushed:
                 print("⚠ version.json 已写好但没推上去 —— 手动 git push 一次，否则 App 读不到新版")
 
-    # ★★2026-11-12 修顺序 bug：原来 purge 写在 push **之前** ——
-    #   那样清掉缓存后 CDN 立刻回源拉取，拉到的还是**仓库里的旧文件**，
-    #   等于白清。必须等 push 成功（文件真的在仓库里了）再去清。
+    # ★★2026-12-04 发版收尾：只验证官网清单（唯一静态更新源）。
+    #   不再 purge/verify jsDelivr —— 源已删，等那些是白费 5~6 分钟。
     if pushed:
-        purge_jsdelivr()
-        verify_cdn(tag)
+        verify_site_version(tag)
 
     print("\n✓ 发布完成：%s" % tag)
     return 0
-
-
-def verify_cdn(tag, timeout=120):
-    """
-    发版后轮询各 jsDelivr 节点，确认真的都换成新版本了。
-
-    ★为什么要这一步：2026-11-11 实测，同一个 version.json 三个节点
-    可能同时返回三个不同版本（cdn → v1.1.1.1 / fastly → v1.1.1.2 / gcore → v1.1.1.4）。
-    purge 是异步传播的，脚本"跑完了"不等于"用户能拿到新版"。
-
-    这里等到全部一致或超时，给出明确结论 —— 而不是发完就说"好了"。
-    """
-    import json
-    import time
-    import urllib.request
-
-    hosts = ["cdn.jsdelivr.net", "fastly.jsdelivr.net", "gcore.jsdelivr.net"]
-    start = time.time()
-    while time.time() - start < timeout:
-        state = {}
-        for h in hosts:
-            url = "https://%s/gh/NiUKinGDoM/xixi-hiking-note@main/version.json" % h
-            try:
-                with urllib.request.urlopen(url, timeout=8) as r:
-                    state[h] = json.load(r).get("tag", "?")
-            except Exception:
-                state[h] = "读取失败"
-        if all(v == tag for v in state.values()):
-            print("✓ CDN 已全部更新到 %s（%d 个节点，耗时 %ds）"
-                  % (tag, len(hosts), int(time.time() - start)))
-            return True
-        time.sleep(6)
-
-    stale = {k: v for k, v in state.items() if v != tag}
-    print("⚠ CDN 传播未完成，以下节点还是旧版本：")
-    for k, v in stale.items():
-        print("   %-22s %s" % (k, v))
-    print("   App 会读到旧清单（表现为「检测更新」暂时看不到新版），通常半小时内自愈。")
-    return False
 
 
 if __name__ == "__main__":
