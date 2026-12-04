@@ -12,6 +12,11 @@ package com.xixi.hiking.nativeapp.ui.settings
  * 条目写"用户看得见的变化"，不写内部实现。
  */
 val NativeChangelog: List<Pair<String, String>> = listOf(
+    "v1.1.2.7" to
+        "【优化】\n" +
+        "- 记录页、计划页的列表视图：新增右下角悬浮添加圆钮（照待办 app 的玻璃质感），去掉顶部那个小添加按钮\n" +
+        "- 山册视图 / 日历视图不显示这个钮，避免摆一个跟当前视图无关的入口\n",
+
     "v1.1.2.6" to
         "【优化】\n" +
         "- 检测更新去掉不可靠的 jsDelivr，只留官网源（国内直连、发版自动同步），官网不通才回 GitHub\n" +

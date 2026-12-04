@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -51,6 +52,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
@@ -262,7 +264,7 @@ fun PlansScreen(
                     if (!batchMode.value) selected = emptySet()
                 }
                 Spacer(Modifier.width(6.dp))
-                RoundIconButton(Icons.Outlined.Add, contentDesc = "添加计划", onClick = onNew)
+                // ★2026-12-04 顶部添加按钮移到列表页悬浮圆钮（对齐待办 app）
                 Spacer(Modifier.width(8.dp))
             }
 
@@ -576,6 +578,31 @@ fun PlansScreen(
                 onValueChange = { query = it; page = 0 },
                 placeholder = "搜索计划…"
             )
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        //  ★★2026-12-04 悬浮添加圆钮（照待办 app 的做法）
+        //   52dp 玻璃圆钮，浮在底栏上方右侧。只在列表视图显示 ——
+        //   日历视图没有「行」概念，不摆一个跟它无关的添加钮。
+        //   offset 越过底栏：60dp + padding 20dp + 间隙 14dp ≈ 94dp。
+        // ═══════════════════════════════════════════════════════════
+        if (!calendarView) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .offset(y = (-94).dp, x = (-4).dp)
+                    .zIndex(3f)
+                    .size(52.dp)
+                    .liquidGlassChip(corner = 26, pill = true)
+                    .safeClickable(onClickLabel = "添加计划", onClick = onNew),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    Icons.Outlined.Add, contentDescription = null,
+                    tint = if (isDark) Color(0xFFC7D2FE) else Color(0xFF4338CA),
+                    modifier = Modifier.size(26.dp)
+                )
+            }
         }
     }
     }
