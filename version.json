@@ -1,8 +1,8 @@
 {
-  "tag": "v1.1.2.6",
-  "version": "1.1.2.6",
-  "apk": "tuxiaoji-v1.1.2.6.apk",
-  "url": "https://github.com/NiUKinGDoM/xixi-hiking-note/releases/download/v1.1.2.6/tuxiaoji-v1.1.2.6.apk",
-  "notes": "【优化】\n- 检测更新去掉不可靠的 jsDelivr，只留官网源（国内直连、发版自动同步），官网不通才回 GitHub\n\n【修复】\n- 通知补上震动：计划提醒、备份提醒现在会振一下（原来只有声音），可在系统通知设置里关\n\n【说明】\n- 检测更新更快了：不用再干等几个失效的 CDN 节点超时",
-  "published": "2026-12-04T16:35:40"
+  "tag": "v1.1.2.7",
+  "version": "1.1.2.7",
+  "apk": "tuxiaoji-v1.1.2.7.apk",
+  "url": "https://github.com/NiUKinGDoM/xixi-hiking-note/releases/download/v1.1.2.7/tuxiaoji-v1.1.2.7.apk",
+  "notes": "【优化】\n- 记录页、计划页的列表视图：新增右下角悬浮添加圆钮（照待办 app 的玻璃质感），去掉顶部那个小添加按钮\n- 山册视图 / 日历视图不显示这个钮，避免摆一个跟当前视图无关的入口",
+  "published": "2026-12-04T17:03:22"
 }
