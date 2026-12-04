@@ -69,7 +69,9 @@ import com.xixi.hiking.nativeapp.data.Prefs
 import com.xixi.hiking.nativeapp.ui.GlassConfirm
 import com.xixi.hiking.nativeapp.ui.theme.Radii
 import com.xixi.hiking.nativeapp.ui.glassPanel
+import com.xixi.hiking.nativeapp.ui.liquid.LocalContentBackdrop
 import com.xixi.hiking.nativeapp.ui.liquid.liquidGlassChip
+import com.xixi.hiking.nativeapp.ui.liquid.liquidGlassSurface
 import com.xixi.hiking.nativeapp.ui.theme.AccentIndigo
 import com.xixi.hiking.nativeapp.ui.theme.LocalIsDark
 import dev.chrisbanes.haze.HazeState
@@ -582,18 +584,28 @@ fun PlansScreen(
 
         // ═══════════════════════════════════════════════════════════
         //  ★★2026-12-04 悬浮添加圆钮（照待办 app 的做法）
-        //   52dp 玻璃圆钮，浮在底栏上方右侧。只在列表视图显示 ——
-        //   日历视图没有「行」概念，不摆一个跟它无关的添加钮。
+        //   52dp **真折射液态玻璃**圆钮，浮在底栏上方右侧。
+        //   ★用户反馈第一版「没有 liquid 效果、太靠边」——
+        //     改用 liquidGlassSurface + LocalContentBackdrop（整页内容），
+        //     和底栏、待办 app 同一套真折射材质；横向留 18dp 不再贴边。
         //   offset 越过底栏：60dp + padding 20dp + 间隙 14dp ≈ 94dp。
         // ═══════════════════════════════════════════════════════════
         if (!calendarView) {
+            val addBd = LocalContentBackdrop.current
             Box(
                 modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .offset(y = (-94).dp, x = (-4).dp)
+                    .align(Alignment.TopEnd)
+                    .offset(y = 324.dp, x = (-18).dp)
                     .zIndex(3f)
                     .size(52.dp)
-                    .liquidGlassChip(corner = 26, pill = true)
+                    .liquidGlassSurface(
+                        backdrop = addBd, corner = 26, refract = 12f, depth = true,
+                        frost = if (isDark) 0.08f else 0.06f,
+                        veilAlpha = if (isDark) 0.30f else 0.24f,
+                        tint = if (isDark) Color(0xFF8FA6DC) else Color(0xFFDCE6FF),
+                        tintAlpha = 0.04f, topHighlight = true,
+                        showShadow = false, edgeWidth = 0.4f
+                    )
                     .safeClickable(onClickLabel = "添加计划", onClick = onNew),
                 contentAlignment = Alignment.Center
             ) {
