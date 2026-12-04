@@ -53,7 +53,6 @@ import com.xixi.hiking.nativeapp.data.PlannedTripEntity
 import com.xixi.hiking.nativeapp.data.RecordEntity
 import com.xixi.hiking.nativeapp.ui.AppTab
 import com.xixi.hiking.nativeapp.ui.GlassBottomBar
-import com.xixi.hiking.nativeapp.ui.PageFabSlot
 import com.xixi.hiking.nativeapp.ui.TopBarHeight
 import com.xixi.hiking.nativeapp.ui.TopGlassBar
 import com.xixi.hiking.nativeapp.ui.glassSource
@@ -264,7 +263,7 @@ private fun AppRoot(
     val context = LocalContext.current
     val hazeState = remember { HazeState() }
     // ★★2026-12-04 页面级悬浮添加钮的登记位（计划页 / 记录页共用）。
-    //   位置读取 / 拖动 / 保存全在 ui/PageFab.kt 的 PageFabSlot 里，这里只留一个空壳。
+    //   页面通过 RegisterPageFab 登记，底栏读取它渲染按钮本体（位置照待办 app）。
     val pageFab = remember { com.xixi.hiking.nativeapp.ui.PageFabState() }
 
     val db = remember {
@@ -611,8 +610,7 @@ private fun AppRoot(
                 .let { m -> if (bgBlur > 0.05f) m.blur(bgBlur.dp) else m }
         ) {
             // ★页面级悬浮添加钮的登记位：页面写「要不要 / 点了干什么」，
-            //   真正的钮画在 host 之外（见下面的 PageFabButton），
-            //   这样它能安全采样 contentBackdrop 做真折射 —— 见 PageFab.kt 顶部说明。
+            //   按钮本体由底栏渲染（位置照待办 app，见 PageFab.kt 顶部说明）。
             androidx.compose.runtime.CompositionLocalProvider(
                 com.xixi.hiking.nativeapp.ui.LocalPageFab provides pageFab
             ) {
@@ -829,10 +827,8 @@ private fun AppRoot(
         }       // ← 闭合 LocalPageFab 的 provider
 
         // ★★页面级悬浮添加钮（计划页 / 记录页的列表视图）★2026-12-04
-        //   必须画在 LiquidBackdropHost **之后**（和底栏同层）：在这里它不在被录成
-        //   contentBackdrop 的子树里，采样内容才不会递归（画在页面里会直接闪退）。
-        //   位置读取 / 拖动 / 存盘 / 弹窗期间让位，全在 ui/PageFab.kt 的 PageFabSlot。
-        PageFabSlot(state = pageFab, backdrop = backdrop)
+        //   已并进底栏：位置与待办 app 一致（底栏右上、浮在底栏上方 62dp）。
+        //   这里不再单独画 —— 页面只通过 RegisterPageFab 登记，底栏读取状态渲染。
 
         // ★★顶栏（浮层 · 真模糊 · 羽化）：
         //   和底栏一样画在采样源**之后**。内容从它底下轧过去，被糊掉 + 渐隐，
@@ -879,10 +875,17 @@ private fun AppRoot(
                     tab = t
                 }
             },
+            // ★悬浮添加钮：位置/外观全在底栏内部（与待办 app 同一处）。
+            //   只有计划页 / 记录页的列表视图会登记显示。
+            fabVisible = pageFab.visible,
+            fabLabel = pageFab.label,
+            onFabClick = { pageFab.onClickRef?.invoke() },
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
-                .padding(horizontal = 40.dp, vertical = 10.dp)
+                // ★横向留白 40 → 14dp（2026-12-04 对齐待办 app）：
+                //   底栏变宽，悬浮钮的右边缘才能和待办一样贴在同一条线上。
+                .padding(horizontal = 14.dp, vertical = 10.dp)
         )
     }
 

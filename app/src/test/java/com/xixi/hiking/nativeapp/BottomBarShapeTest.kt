@@ -81,10 +81,12 @@ class BottomBarShapeTest {
     }
 
     @Test
-    fun `按住时整体放大到 1_39 倍`() {
+    fun `按住时整体只放大到 1_06 倍`() {
+        // ★2026-12-04 对齐待办 app：胶囊现在填满整格、贴着底栏内沿，
+        //   1.39 会鼓出底栏压到页面上。1.06 撑到 59dp，上下各留 2dp 呼吸。
         val (sx, sy) = pillScale(velocity = 0f, press = 1f, bounce = 1f)
-        assertEquals(1.39f, sx, eps)
-        assertEquals(1.39f, sy, eps)
+        assertEquals(1.06f, sx, eps)
+        assertEquals(1.06f, sy, eps)
     }
 
     @Test

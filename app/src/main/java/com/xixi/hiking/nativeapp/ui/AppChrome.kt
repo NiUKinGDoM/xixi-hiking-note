@@ -44,6 +44,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.zIndex
+import androidx.compose.material.icons.filled.Add
+import com.kyant.backdrop.backdrops.emptyBackdrop
+import com.kyant.backdrop.backdrops.layerBackdrop
+import com.kyant.backdrop.backdrops.rememberCombinedBackdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.geometry.Offset
@@ -120,563 +128,579 @@ enum class AppTab(val label: String, val icon: ImageVector) {
  *     scaleY *= 1 − (v × b).coerceIn(±B)
  *   `v` 是归一化速度（每秒跨过几整条底栏，见 onDrag 里的除法）。
  *
- * ★★量级第四次校准（用户来回给了三次反馈）：
- *   官方 a=0.75 / A=0.20 → 最大 25%，用户：「太夸张了，一直在不和谐的跳动」
- *   0.025 / 0.035 → 最大 3.5%，用户：「再多一点，现在太不明显了」
- *   0.06 / 0.08 → 最大 8%，用户：「从 8% 调到 12%」
- *   现在 0.09 / 0.12 → 最大 12%。100dp 的胶囊宽度变化 12dp。
+ * ★量级第五次定版（2026-12-04 对齐待办 app 最新版）：
+ *   官方 a=0.75 / A=0.20 → 用户「太夸张，一直在不和谐地跳」
+ *   0.025/0.035 → 「太不明显」；0.06/0.08 → 8%；0.09/0.12 → 12%（用户指定）
+ *   现在 **按压鼓包从 1.39 收到 1.06**，横向 ±12% 保留。
+ *
+ *   为什么必须收：官方胶囊 56dp 长在 64dp 的底栏里，1.39 会让胶囊鼓出
+ *   底栏 7dp；胶囊现在填满整格、贴着底栏内沿，鼓出去的那一圈会直接压到
+ *   页面上，看着像多出一层。1.06 撑到 59dp，上下各留 2dp 呼吸。
  *
  * @param velocity 归一化速度，负值 = 向左
- * @param press    按住进度 0..1；按住时整体放大到 1.39 倍（对齐官方 78/56）
+ * @param press    按住进度 0..1；按住时整体放大到 1.06 倍
  * @param bounce   额外缩放系数（1 = 不缩放，保留参数给调用方组合）
  * @return (scaleX, scaleY)
  */
 internal fun pillScale(velocity: Float, press: Float, bounce: Float): Pair<Float, Float> {
-    val base = 1f + 0.39f * press.coerceIn(0f, 1f)
+    val base = 1f + 0.06f * press.coerceIn(0f, 1f)
     val stretch = (velocity * 0.09f).coerceIn(-0.12f, 0.12f)
     val squash = (velocity * 0.035f).coerceIn(-0.05f, 0.05f)
     return (base / (1f - stretch) * bounce) to (base * (1f - squash) * bounce)
 }
 
 /**
+ * 底栏的一格（图标 + 文字）—— **镜像层和可见层共用这一份**。
+ *
+ * ★为什么必须抽出来共用（2026-12-04 照待办 app 的定版做法）：
+ *   胶囊要折射图标，就得靠「镜像层录一份 → combined 采样」。
+ *   两层只要内容或尺寸差一点，采样就整体错位
+ *   （待办那边历史上表现为"胶囊只折射上半截"）。
+ *   共用同一个 composable + 同一条 Modifier 前缀，从根上不可能再错位。
+ *
+ * @param interactive 可见层传 true（挂点击 + 按压缩放）；镜像层传 false，
+ *                    alpha=0 的节点照样收触摸，绝不能挂点击。
+ * @param magnify 只在镜像层用：胶囊采样的是这一份，放大后看起来就像
+ *                「图标被玻璃放大」。真玻璃不会把正中间的图案撕开，
+ *                它给的是整体放大 + 边缘弯折。
+ */
+@Composable
+private fun TabsItems(
+    tabWDp: Dp,
+    current: AppTab,
+    dragPos: Float,
+    tintStrength: Float,
+    interactive: Boolean,
+    hapticView: android.view.View,
+    onSelect: (AppTab) -> Unit,
+    magnify: Float = 1f
+) {
+    // ★2026-12-03 换纯亮蓝（原来借 AccentIndigo 是靛紫，用户禁紫且嫌不够亮）
+    val accent = NavActiveBlue
+    val neutralInk = MaterialTheme.colorScheme.onSurfaceVariant
+
+    AppTab.entries.forEachIndexed { idx, t ->
+        val active = t == current
+
+        // ═══════════════════════════════════════════════════════════
+        //  ★★2026-12-03 染色（用户：「我要的是染色，胶囊碰到一点就要染一点
+        //     蓝色。确认放到哪，哪里就是蓝色」）
+        //
+        //  按**胶囊边缘接触**算：胶囊覆盖 [pos-0.5, pos+0.5] 格，
+        //  按钮占 [idx-0.5, idx+0.5] 格，重叠宽度 = 1 - |pos-idx|。
+        //  只要重叠 > 0 就染色，重叠越多越蓝 —— 碰到一点染一点。
+        // ═══════════════════════════════════════════════════════════
+        val overlap = (1f - kotlin.math.abs(dragPos - idx.toFloat())).coerceIn(0f, 1f)
+        // 用 smoothstep 让"刚碰到"也立刻有可见的蓝，而不是淡到看不见
+        val eased = overlap * overlap * (3f - 2f * overlap)
+        val dragWeight = eased * tintStrength
+
+        // 静止：active 亮蓝、其余中性灰；拖动：全体先褪到灰
+        val resting = if (active) accent else neutralInk
+        val faded = androidx.compose.ui.graphics.lerp(resting, neutralInk, tintStrength)
+        val tinted = androidx.compose.ui.graphics.lerp(faded, accent, dragWeight)
+        // 拖动时正在被染到的格也加粗；原 active 褪色后不再加粗
+        val labelWeight = if (dragWeight > 0.35f ||
+            (active && tintStrength < 0.5f)) FontWeight.Bold else FontWeight.Normal
+
+        // ★2026-11-07 按压反馈：不要"变色块"，要整格像软玻璃被按一下。
+        //   非等比缩放（横向 4.5%、纵向 7%）才会"扁"一下；
+        //   弹簧 0.38 低于临界阻尼，按下冲过头再收，那一哆嗦就是弹动。
+        val tabInteraction = remember { MutableInteractionSource() }
+        val pressed by tabInteraction.collectIsPressedAsState()
+        val pressProgress by androidx.compose.animation.core.animateFloatAsState(
+            targetValue = if (pressed) 1f else 0f,
+            animationSpec = spring(dampingRatio = 0.38f, stiffness = 620f),
+            label = "navPress$idx"
+        )
+
+        // ★灵动感：选中时图标弹一下 + 微微上浮（低阻尼 spring 才有回弹）
+        val iconScale by androidx.compose.animation.core.animateFloatAsState(
+            targetValue = if (active) 1.18f else 1f,
+            animationSpec = spring(dampingRatio = 0.45f, stiffness = 780f),
+            label = "navIconScale$idx"
+        )
+        val lift by androidx.compose.animation.core.animateFloatAsState(
+            targetValue = if (active) -1.5f else 0f,
+            animationSpec = spring(dampingRatio = 0.6f, stiffness = 700f),
+            label = "navLift$idx"
+        )
+
+        Box(
+            modifier = Modifier
+                .width(tabWDp)
+                .fillMaxHeight()
+                .then(
+                    if (interactive) {
+                        Modifier
+                            // 形变加在整格上：graphicsLayer 只影响绘制、不影响命中
+                            .graphicsLayer {
+                                val p = pressProgress
+                                scaleX = 1f - 0.045f * p
+                                scaleY = 1f - 0.070f * p
+                            }
+                            // ★indication = null：底栏不需要涟漪。
+                            //   clickable 默认的 ripple 边界是节点矩形，扩散几百毫秒，
+                            //   浅色主题下看起来就是"按钮背后一块灰方块"。
+                            .clickable(interactionSource = tabInteraction, indication = null) {
+                                SafeTap.tap(hapticView)
+                                SafeTap.run { onSelect(t) }
+                            }
+                    } else Modifier
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                // 镜像层整体放大：胶囊里的图标文字因此比外面大一号
+                modifier = if (magnify == 1f) Modifier else Modifier.graphicsLayer {
+                    scaleX = magnify
+                    scaleY = magnify
+                }
+            ) {
+                Icon(
+                    imageVector = t.icon,
+                    contentDescription = t.label,
+                    tint = tinted,
+                    modifier = Modifier
+                        .size(22.dp)
+                        .graphicsLayer {
+                            scaleX = iconScale
+                            scaleY = iconScale
+                            translationY = lift.dp.toPx()
+                        }
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = t.label,
+                    fontSize = 10.sp,
+                    color = tinted,
+                    fontWeight = labelWeight,
+                    modifier = Modifier.graphicsLayer {
+                        translationY = lift.dp.toPx() * 0.5f
+                    }
+                )
+            }
+        }
+    }
+}
+
+/**
  * 悬浮底部标签栏（液态玻璃 · 按住即可拖动切换）。
  *
- * ── 结构（对齐 Kyant0/backdrop 的 LiquidBottomTabs）────────────
- * 选中块**不再是每个 tab 自己的背景**，而是一个独立的浮动指示块，
- * 由 `indicator` 这个浮点索引驱动位置 —— 这样才能跟手滑。
+ * ★★2026-12-04 整段对齐待办 app 最新版（用户：「参考下待办事项app最新的改动，
+ *   学一下，给我改成那样的」）。与上一版的差别就三处，但都是关键：
  *
- *   Box（底栏玻璃）
- *     └ BoxWithConstraints（内容区，宽度已知）
- *         ├ 指示块（底层，offset = index × tabW，胶囊玻璃）
- *         └ Row（上层，4 个纯图标+文字）
+ *   ① 尺寸回到官方 LiquidBottomTabs：条高 64dp、内边距 4dp ⇒ 胶囊 56dp。
+ *   ② 胶囊的采样源补上**底栏玻璃本体**。上一版胶囊只采页面，整块盖在底栏上，
+ *      等于在玻璃上凿了个洞：洞里的画面没弯折、没膜、没边光，跟旁边那条
+ *      玻璃接不上（待办那边就是用户报的"透过按钮直接透到底栏外面去了"）。
+ *   ③ 图标录一份镜像层（alpha=0），放大 1.15 给胶囊采样 ⇒ 胶囊盖在图标**之上**，
+ *      里面看到的是被折射+放大的图标文字，而不是"玻璃 + 清晰图标"两层打架。
  *
- * ★指示块放**底层**：内容永远清晰，不被玻璃的模糊糊到。
+ * ── 四层结构（顺序不能动）────────────────────────────────────────
+ *   ① 玻璃本体    liquidGlassSurface 采样页面，depth 真折射，自己不移动
+ *                   exported = barBd（把自己的合成结果导出给胶囊）
+ *   ② 图标文字    Row(padding 4dp) —— **可见的那一份**
+ *   ③ 镜像层      Row(同一条 fillMaxSize().padding(pad)) + alpha(0) + layerBackdrop
+ *                   内容与 ② 完全相同（共用 TabsItems），只录不给看
+ *   ④ 选中胶囊    drawBackdrop(combined(页面, 底栏, 镜像), 圆角 28) + lens
+ *                   画在最后 = 盖在图标之上
  *
- * ── 手势（2026-11-06 改为「按住直接拖」）──────────────────────
- *   `detectDragGestures`：
- *     · 按下后移动超过 touch slop 就接管 → 指示块放大凸显（pressed）
- *     · 左右滑 → 指示块跟着手指在 tab 之间移动，实时跟手
- *     · 松手 → 就近吸附到哪个 tab 就切到哪个
- *   短按仍然走 clickable（单击直接切），两者不冲突：
- *   手指不动就不会触发 onDragStart，clickable 正常收到点击。
+ * ★exported 必须走库的 exported 通道，**不能**在外面套 .layerBackdrop(barBd)：
+ *   待办 2026-12-04 实测过，layerBackdrop 套在 drawBackdrop 外面录到的是空图层
+ *   （drawBackdrop 自己就有一层离屏，录不进外层 GraphicsLayer），胶囊采样结果
+ *   跟不带 barBd 一模一样 —— 就是"挖洞"。
  *
- *   ★之前是 `detectDragGesturesAfterLongPress`（要按住 500ms），
- *     那个延迟让"跟手"从一开始就输了半拍 —— 用户的原话是
- *     「按住左右滑动的时候…缺灵动感」，这次一并去掉。
+ * ★胶囊盖在图标之上是刻意的：画面里只有一份图标（被折射的那份），
+ *   不会出现"清晰图标 + 折射重影"两层打架。
+ *
+ * ★采样顺序必须是 page → bar → tabs：combined 按序往上叠，
+ *   bar 在底栏矩形内是不透明像素（能盖住 page），越界那圈透明（露出 page），
+ *   所以胶囊边缘往外多采的那 14dp 不会出现黑边/空边。
  */
 @Composable
 fun GlassBottomBar(
     current: AppTab,
-    backdrop: com.kyant.backdrop.Backdrop,
+    backdrop: com.kyant.backdrop.Backdrop?,
     onSelect: (AppTab) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** 悬浮添加钮是否显示（计划页 / 记录页的列表视图才要） */
+    fabVisible: Boolean = false,
+    fabLabel: String = "添加",
+    onFabClick: (() -> Unit)? = null
 ) {
     val dark = LocalIsDark.current
-    // ★★这里**故意不**再给底栏挂 exportedBackdrop（2026-11-02 修方块）：
-    //   exported 会在 draw 阶段额外录一张**矩形**图层，虽然理论上会被上层 clip 裁掉，
-    //   但实测切换时仍会闪出方角。而指示块本来就采样页面级的 LocalLiquidBackdrop，
-    //   这张图从头到尾没人用 —— 纯属多录一次。删了链路更短，方块消失。
-
     val tabs = AppTab.entries
     val lastIndex = tabs.lastIndex
     // ══════════════════════════════════════════════════════════════
     //  ★★★2026-11-06「能滑到概览，但页面不切」的真根因
-    //
-    //  `pointerInput(tabW)` 的 block 只在 **tabW 变化**时重建，而它捕获的
-    //  `current` 是**首次组合时的那个值**（默认概览）。之后用户点去记录页、
-    //  current 变成 RECORDS，这个 lambda 里读到的仍然是 OVERVIEW ——
-    //  于是松手时判断 `target != current` 恒为 false：
-    //
-    //      target = OVERVIEW（拖到的那格）
-    //      current = OVERVIEW（第一次组合时的旧值，不是现在的 RECORDS）
-    //      ⇒ 走 else 分支，只把胶囊 animateTo(0)，**永远不调 onSelect**
-    //
-    //  表现出来就是：胶囊滑过去了，页面纹丝不动。
-    //
-    //  ⇒ 用 rememberUpdatedState 拿"最新的 current"：
-    //    它返回一个 State，lambda 每次读都取当前值，而 pointerInput 不会被重启
-    //    （重启会打断进行中的拖动，所以不能简单把 current 塞进 key）。
+    //  pointerInput(tabW) 只在 tabW 变化时重建，它捕获的 current 是首次组合的值。
+    //  ⇒ 用 rememberUpdatedState 拿"最新的 current"，lambda 每次读都取当前值，
+    //     而 pointerInput 不会被重启（重启会打断进行中的拖动）。
     // ══════════════════════════════════════════════════════════════
     val liveCurrent by rememberUpdatedState(current)
-    // 震动入口：LocalView 只能在 composable 作用域取，lambda 里用这个值
     val hapticView = androidx.compose.ui.platform.LocalView.current
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
 
     // 指示块位置：浮点索引，可以停在 1.4 这种"两格之间"的位置（拖动跟手）
     val indicator = remember { Animatable(tabs.indexOf(current).toFloat()) }
-    // ★★面板惯性位移（对标官方 LiquidBottomTabs 的 offsetAnimation）：
-    //   拖动时整条底栏跟着手指轻微滑动（最多 4dp），松手弹回。
-    //   这一点点位移让「整条底栏被拖」比「只有胶囊在动」真实得多。
+    // 面板惯性位移（对标官方 offsetAnimation）：拖动时整条底栏跟手滑 ≤4dp
     val panelShift = remember { Animatable(0f) }
     var dragging by remember { mutableStateOf(false) }
     var dragPos by remember { mutableFloatStateOf(0f) }
 
-    // ══════════════════════════════════════════════════════════════
-    //  ★★★2026-12-03 拖动染色：胶囊压到哪一格，那一格的图标/文字就变蓝。
-    //
-    //  原来底栏只有两个状态：`active = (t == current)` —— 拖动时 current 不变，
-    //  所以"原来那格"一直是选中色，"拖到的那格"始终没反应，
-    //  蓝色胶囊滑过去了，底栏自己却像没看见手指。
-    //
-    //  现在多一个连续量：
-    //    · tintStrength：按住时 0→1、松手 1→0（弹簧，不是硬切）
-    //    · 每个按钮按「胶囊中心到这一格的距离」算权重：
-    //        距离 0   → 权重 1（全蓝）
-    //        距离 ≥1  → 权重 0（原色）
-    //        中间连续 → 蓝色渐强/渐弱，跟着胶囊走
-    //
-    //  用现成的 AccentIndigo（主题感知：浅色靛蓝 / 深色浅靛），不新造颜色。
-    // ══════════════════════════════════════════════════════════════
     val tintStrength by androidx.compose.animation.core.animateFloatAsState(
         targetValue = if (dragging) 1f else 0f,
         animationSpec = spring(dampingRatio = 0.8f, stiffness = 320f),
         label = "navDragTint"
     )
-    // ★2026-12-03 换纯亮蓝（原来借 AccentIndigo 是靛紫，用户禁紫且嫌不够亮）
-    val accent = NavActiveBlue
-    val neutralInk = MaterialTheme.colorScheme.onSurfaceVariant
-    // ★★2026-11-06 撤掉胶囊的「点击先缩到 0.86 再弹回」（用户：「按下去的反馈
-    //   有点不太好看」）。那个动画和手指没有关系 —— 手指还没松就已经缩了，
-    //   松手再弹一次，等于按一下反应两回。现在胶囊只负责两件事：
-    //   跟手指走 + 按住时鼓起来，不再参与"点击回弹"。
 
-    // 外部切页（单击 / 松手后）→ 指示块滑过去
     // ══════════════════════════════════════════════════════════════
     //  ★★★2026-11-06「拖到概览松手，又自己跳回去」的根因
-    //
-    //  原来这里 key 是 `(current, dragging)`，而松手时 onDragEnd 里是**先**写
-    //  `dragging = false`、**再**调 `onSelect(...)` 改 current：
-    //
-    //      dragging = false            ← 这一下就够触发 effect 重启
-    //      scope.launch { indicator.animateTo(idx) }
-    //      onSelect(OVERVIEW)          ← current 这时才变
-    //
-    //  effect 重启时若 current 还是旧值（记录页），它会 `animateTo(2)` ——
-    //  **把胶囊硬拽回记录**，并且 Animatable 的互斥锁会顺手取消掉
-    //  前面那个"滑向概览"的动画。两路 animateTo 打同一个 Animatable，
-    //  谁后启动谁赢 ⇒ 表现出来就是"松手后弹回去、永远停不到概览"。
-    //
-    //  修法：key 只留 `current`。drag 松手不再自己播动画，交给这里；
-    //  没切页（还在同一格）才由 onDragEnd 自己弹回。一条路径、一个动画源。
+    //  松手时 onDragEnd 是**先**写 dragging = false、**再**调 onSelect 改 current：
+    //  effect 若以 (current, dragging) 为 key，会在 current 还是旧值时重启，
+    //  把胶囊硬拽回旧格，还顺手取消掉"滑向新格"的动画。
+    //  ⇒ key 只留 current；drag 松手不自己播动画（没切页时才自己弹回）。
     // ══════════════════════════════════════════════════════════════
     LaunchedEffect(current) {
-        // 拖动中不抢：手指还在拖时，动画会把指示块拽走
         if (!dragging) {
             indicator.animateTo(
                 tabs.indexOf(current).toFloat(),
-                // 0.78 太软，松手那下像被拖回来；0.62 才有"吸附"的干脆感
                 spring(dampingRatio = 0.62f, stiffness = 420f)
             )
         }
     }
 
-    val barHeight = 60.dp
-    val pad = 6.dp
+    // ★官方 LiquidBottomTabs 尺寸：条高 64dp、pad 4dp ⇒ 胶囊 56dp（圆角 28 = 真胶囊）
+    val barHeight = 64.dp
+    val pad = 4.dp
+
+    // ★胶囊的三层采样源（见上方长注释）
+    val tabsBd = rememberLayerBackdrop()
+    val barBd = rememberLayerBackdrop()
+    val pageBd = backdrop ?: remember { emptyBackdrop() }
+    val pillBd = rememberCombinedBackdrop(pageBd, barBd, tabsBd)
 
     // ══════════════════════════════════════════════════════════════
-    //  ★★★ 三个**兄弟**节点，绝对不能嵌套（2026-11-02 方块第五次修复）
+    //  ★★悬浮钮必须**占住自己那块高度**，不能靠负 offset 飘出去
     //
-    //  之前的结构是「底栏玻璃(含离屏层) ⊃ 指示块」，这才是方块的真根因：
-    //  库里 DrawBackdropNode 写着 `shouldAutoInvalidate = false` —— 那层离屏图
-    //  **不会因为子节点移动而自动失效**。指示块在里面一移动，屏幕上还是旧位图，
-    //  于是旧位置和新位置各留一块。
+    //  待办的写法是 `align(TopEnd) + offset(y = -62.dp)`，视觉上完全一样，
+    //  但在 Compose 里超出父边界的子节点**画得出来、点不到**：
+    //  命中测试会按父节点的 bounds 先裁一遍，手指落在父框外面的事件根本
+    //  不会下发给子节点。实测就是"按钮在那儿，怎么点都没反应"。
     //
-    //  现在的画序（从下到上）：
-    //    ① 底栏玻璃（唯一有离屏层的，但它自己不动，也不含指示块）
-    //    ② 指示块（纯自绘，零离屏，想怎么移就怎么移）
-    //    ③ 图标文字（画在最上面，永不被胶囊挡）
-    //  三者平级，谁也不在谁的离屏层里 ⇒ 结构上不可能残留。
+    //  所以这里让外层容器高度 = 底栏 + 悬浮钮预留位（62dp = 52 钮 + 10 间隙），
+    //  钮贴在容器顶部、底栏贴底 —— 视觉位置与待办逐像素一致，但全程在父框内。
+    //  外层容器本身不挂点击，中间那 10dp 空隙不会吃掉页面的手势。
     // ══════════════════════════════════════════════════════════════
-    BoxWithConstraints(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(barHeight)
-    ) {
-        // ★尺寸保护：BoxWithConstraints 在极端情况下会给出 Infinity 约束，
-        //   直接 .toPx() 会抛 IllegalArgumentException —— 而这段代码跑在测量阶段，
-        //   抛出来就是整个 App 闪退。这里先夹到有限值。
-        val safeW = if (maxWidth.value.isFinite()) maxWidth else 0.dp
-        val tabWDp = ((safeW - pad * 2) / tabs.size).coerceAtLeast(0.dp)
-        val tabW = with(density) { tabWDp.toPx() }
-        // 面板位移：按屏幕宽度归一化后取 EaseOut，封顶 4dp
-        val maxPanelShift = 4.dp.value * density.density
-        val panelFraction = if (safeW.value > 0f) (panelShift.value / (safeW.value * density.density))
-            .coerceIn(-1f, 1f) else 0f
-        val panelOffset = maxPanelShift * kotlin.math.sign(panelFraction) *
-            androidx.compose.animation.core.EaseOut.transform(kotlin.math.abs(panelFraction))
+    val fabSlot = if (fabVisible && onFabClick != null) 62.dp else 0.dp
 
-
-        // ① 底栏玻璃（保留真折射；不移动，所以离屏层不会残留）
-        Box(
-            Modifier
-                .fillMaxSize()
-                // 面板惯性位移：整条底栏跟手滑一点点
-                .graphicsLayer { translationX = panelOffset }
-                .liquidGlassSurface(
-                    backdrop = backdrop,
-                    corner = 26,
-                    // ★★depth 开启（2026-11-02 用户明确要求）：
-                    //   depthEffect 走的是 AGSL 的**体积折射**分支 —— 不是只弯边缘，
-                    //   而是按整块玻璃的厚度做体积弯折，中间区域也会跟着折射。
-                    //   这是"满血液态玻璃"和"只在边上弯一下"的本质区别。
-                    //   ✔ 已用 try-catch 兜住 shader 编译失败（会永久降级成纯模糊）
-                    refract = 22f,
-                    depth = true,
-                    frost = if (dark) 0.08f else 0.06f,
-                    veilAlpha = 0f,
-                    tint = if (dark) Color(0xFF9FB4E8) else Color(0xFFDCE6FF),
-                    tintAlpha = 0.015f,
-                    // 24dp 半径的默认阴影比底栏还高，会在细长条上叠出方形灰影
-                    showShadow = false,
-                    // ★2026-11-06 白边收细（用户：调细一点）：0.7 → 0.42dp
-                    edgeWidth = 0.42f
+    Box(modifier = modifier.fillMaxWidth().height(barHeight + fabSlot)) {
+        //  悬浮添加钮 —— 位置与待办 app 完全一致：
+        //  底栏右上角内侧对齐，整体浮在底栏**上方**（钮 52 + 间隙 10）。
+        //  ★2026-12-04 用户否掉可拖动方案：「就放到和待办事项 app 一样的位置上吧」
+        //  ⇒ 这里写死，不再存坐标、不再有拖动手势。
+        //  弹窗打开时不画：弹窗是半透明玻璃，钮在下面会透出一个"加号"影子。
+        // ═══════════════════════════════════════════════════════════
+        if (fabVisible && onFabClick != null && OverlayOpen.count.intValue == 0) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .zIndex(2f)
+                    .size(52.dp)
+                    .liquidGlassSurface(
+                        backdrop = backdrop, corner = 26, refract = 12f, depth = true,
+                        frost = if (dark) 0.08f else 0.06f,
+                        veilAlpha = if (dark) 0.30f else 0.24f,
+                        tint = if (dark) Color(0xFF8FA6DC) else Color(0xFFDCE6FF),
+                        tintAlpha = 0.04f, topHighlight = true,
+                        showShadow = false, edgeWidth = 0.4f
+                    )
+                    .safeClickable(onClickLabel = fabLabel, onClick = onFabClick),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    Icons.Filled.Add, contentDescription = fabLabel,
+                    tint = if (dark) Color(0xFFC7D2FE) else Color(0xFF4338CA),
+                    modifier = Modifier.size(26.dp)
                 )
-        )
+            }
+        }
 
-        // ★按压进度（连续值，不是布尔）：长按拖动时从 0 平滑鼓到 1
-        //   ★2026-11-06 按官方 DampedDragAnimation 的 pressProgressAnimationSpec
-        //     （spring(1f, 1000f)）思路放宽：阻尼 0.60 / 刚度 250 —— 松手时它会
-        //     先过冲一点再收回，这一下就是胶囊"弹回去"的观感。
-        val pressProgress by androidx.compose.animation.core.animateFloatAsState(
-            targetValue = if (dragging) 1f else 0f,
-            animationSpec = spring(dampingRatio = 0.60f, stiffness = 250f),
-            label = "pillPress"
-        )
+        // ★★三个**兄弟**节点，绝对不能嵌套（2026-11-02 方块第五次修复）：
+        //   库里 DrawBackdropNode 是 shouldAutoInvalidate = false，
+        //   离屏图不会因子节点移动自动失效 ⇒ 指示块若嵌在底栏离屏层里，
+        //   旧位置会留一块残影。现在底栏自己不动、胶囊/图标都是平级节点。
+        BoxWithConstraints(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(barHeight)) {
+            // ★尺寸保护：极端情况下会给出 Infinity 约束，直接 toPx() 会抛
+            //   IllegalArgumentException，抛在测量阶段就是整个 App 闪退。
+            val safeW = if (maxWidth.value.isFinite()) maxWidth else 0.dp
+            val tabWDp = ((safeW - pad * 2) / tabs.size).coerceAtLeast(0.dp)
+            val tabW = with(density) { tabWDp.toPx() }.coerceAtLeast(1f)
+            val padPx = with(density) { pad.toPx() }
+            // ★胶囊占满一格（tabWDp）：起点已含 padPx，再减 pad 会整体偏左 4dp
+            val pillWDp = tabWDp
+            val pillHDp = (barHeight - pad * 2).coerceAtLeast(0.dp)
 
-        // ★★★2026-11-06 第二次修正（用户：「形变太夸张了，一丁点就行，
-        //    我长按滑动一直在不和谐的跳动，丑死了」）
-        //
-        //  上一版为什么抖：速度值走的是 `animateFloatAsState(target = dragVel)`，
-        //  而 dragVel 是**每帧都在跳**的采样值 ⇒ Spring 每帧被重新瞄准一个新目标，
-        //  低阻尼（0.5）又带过冲 ⇒ 胶囊的 scaleX/scaleY 在原地来回抽搐。
-        //  这是"用动画去追一个高频抖动的信号"的典型翻车。
-        //
-        //  ⇒ 改法：**速度不进动画管道**。
-        //     · 拖动中：手算指数平滑 → 直接 snap 到 Animatable（瞬时，无追帧、无过冲）
-        //     · 松手后：一次 animateTo(0) 临界阻尼收回（不弹、不抖）
-        //     · 形变量级砍到 ±3.5%（官方是 ±20%，那是演示动画的量级，不是真机手感）
-        //
-        //  另外 panelShift（整条底栏跟手微移）保留，但它只平移不缩放，
-        //  加的是"被拽了一下"的实感，不是形变。
-        // ══════════════════════════════════════════════════════════════
+            // 面板位移：按屏幕宽度归一化后取 EaseOut，封顶 4dp
+            val maxPanelShift = 4.dp.value * density.density
+            val panelFraction = if (safeW.value > 0f)
+                (panelShift.value / (safeW.value * density.density)).coerceIn(-1f, 1f) else 0f
+            val panelOffset = maxPanelShift * kotlin.math.sign(panelFraction) *
+                androidx.compose.animation.core.EaseOut.transform(kotlin.math.abs(panelFraction))
 
-        // 形变速度（归一化到「每秒跨过几格」）
-        val shapeVel = remember { Animatable(0f) }
-        // 手算平滑值：**必须 remember**，否则每次重组都归零（拖到一半重组一次就抖一下）。
-        // 用 mutableFloatStateOf 而不是普通 var，但没有任何 composable 读它 ⇒
-        // 每帧写它不会触发重组，纯粹当一个可写的槽位用。
-        var smoothedVel by remember { mutableFloatStateOf(0f) }
-        // 速度采样器：按时间戳算 px/s 再归一化（官方用 VelocityTracker 同理）
-        val velTracker = remember { androidx.compose.ui.input.pointer.util.VelocityTracker() }
+            // ① 玻璃本体（唯一离屏层；它自己不动，所以不会留残影）
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .graphicsLayer { translationX = panelOffset }
+                    .liquidGlassSurface(
+                        backdrop = backdrop,
+                        corner = 26,
+                        // depth 开启：AGSL 的体积折射分支，不是只弯边缘，
+                        // 而是按厚度做体积弯折 —— 中间区域也会跟着折射。
+                        refract = 22f,
+                        // ★★2026-12-04 位移显式收到 14dp（自动公式是 band×1.1 ≈ 35dp）：
+                        //   35dp 相当于把采样点拽到底栏外 35dp，正好把下方日历格子
+                        //   整块捞进玻璃中部 ⇒ 底栏里横着一条灰扑扑的脏带（截图确认）。
+                        //   待办那边同样参数不显脏，是因为它的页面是纯白列表卡片；
+                        //   徒步概览页底部是彩色日历格，弯折进来就成了灰带。
+                        //   收到 8dp 才真正只弯边缘：14dp 时底部仍把页面文字
+                        //   （"总记录数 1次 / 累计徒步 1680m"）拽进玻璃下沿，糊成重影。
+                        refractAmount = 8f,
+                        depth = true,
+                        // ★模糊也提到 0.12：全宽底栏下面必然滚着页面内容，
+                        //   2.6dp 的高斯把"字"糊成"色块"，膜再压一层 —— 这是 iOS
+                        //   底栏材料的标准配方（content 从材料下面过，但不读它）。
+                        frost = if (dark) 0.14f else 0.12f,
+                        // ★★2026-12-04 底栏改成全宽后必须给膜（原来 veil=0 几乎全透明）：
+                        //   窄底栏时代透出的只有页面两侧的空白，看不出来；现在底栏横跨整屏，
+                        //   概览页滚到下面的日历格和"累计徒步 1680m"整段透上来，
+                        //   和图标文字打架（截图里像一块脏玻璃）。
+                        //   0.18 实测不够：黑字轮廓还认得出来，正好压在「概览」上。
+                        //   对齐 iOS .ultraThinMaterial 的量级（≈30% 白膜）：
+                        //   变成"知道后面有东西在动，但读不出一个字"。
+                        veilAlpha = if (dark) 0.36f else 0.30f,
+                        tint = if (dark) Color(0xFF9FB4E8) else Color(0xFFDCE6FF),
+                        tintAlpha = 0.015f,
+                        showShadow = false,
+                        edgeWidth = 0.42f,
+                        // ★★2026-12-04 实测关掉色散：底栏 64dp 高 + depth 折射时，
+                        //   折射带盖满整条（band = 32dp），下方日历的红/绿/紫格子
+                        //   被 3dp 色散分离 ⇒ 底栏内部横着一条彩虹撕裂（截图很明显）。
+                        //   底栏是白玻璃，色散在纯色背景上根本看不出来，只在彩色内容上
+                        //   制造脏边 —— 几何弯折（体积折射）保留，彩虹去掉。
+                        chromatic = false,
+                        // ★把"玻璃画完的整块结果"导出给胶囊采样（见长注释）
+                        exported = barBd
+                    )
+            )
 
+            // 按住进度（连续值）：胶囊据此平滑鼓起
+            val pressProgress by androidx.compose.animation.core.animateFloatAsState(
+                targetValue = if (dragging) 1f else 0f,
+                animationSpec = spring(dampingRatio = 0.60f, stiffness = 250f),
+                label = "pillPress"
+            )
 
-        // ② 选中胶囊 —— 液态玻璃（v1.0.5.8 的形态，2026-11-03 回退）
-        //
-        //   把之前那版「长按投射球 / 常驻球」整段撤掉了：用户要的就是这一枚胶囊。
-        //   胶囊和底栏是**兄弟节点**，不嵌在底栏的离屏层里（否则移动会留方块残影）。
-        Box(
-            modifier = Modifier
-                .padding(horizontal = pad, vertical = pad)
-                .offset { IntOffset((indicator.value * tabW).roundToInt(), 0) }
-                .width(tabWDp)
-                .fillMaxHeight()
-                // 动画层常驻（只改参数，链结构不变 —— 这是不出残影的前提）
-                .graphicsLayer {
-                    // ★squash & stretch：只留"一丁点"（见 pillScale 注释）。
-                    //   量级从官方的 ±20% 砍到 ±3.5%，真机上刚好能看出"被拽了一下"。
-                    val s = pillScale(shapeVel.value, pressProgress, 1f)
-                    scaleX = s.first
-                    scaleY = s.second
-                    translationY = -1.dp.toPx() * pressProgress
-                }
-                .liquidGlassSurface(
-                    backdrop = backdrop,
-                    // 胶囊圆角 = 高度的一半（60 - 2×6 ≈ 48 → 24）
-                    corner = 24,
-                    refract = 10f,
-                    depth = true,
-                    frost = if (dark) 0.10f else 0.08f,
-                    // 薄白膜：折射看得见，字也压得住
-                    veilAlpha = if (dark) 0.32f else 0.28f,
-                    tint = if (dark) Color(0xFF8FA6DC) else Color(0xFFE3EBFF),
-                    tintAlpha = 0.05f,
-                    showShadow = false,
-                    // 胶囊的白边同样收细，跟底栏保持一致的发丝线
-                    edgeWidth = 0.42f
-                )
-        )
+            // 形变速度（归一化到「每秒跨过几格」）
+            val shapeVel = remember { Animatable(0f) }
+            // 手算平滑值必须 remember，否则每次重组归零（拖到一半重组就抖一下）
+            var smoothedVel by remember { mutableFloatStateOf(0f) }
+            val velTracker = remember { androidx.compose.ui.input.pointer.util.VelocityTracker() }
 
-        // ③ 图标 + 文字（最上层）+ 长按拖动手势
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = pad, vertical = pad)
-                .pointerInput(tabW) {
-                    // ★★2026-11-06 用户：「改成按住就能直接拖」
-                    //   从 detectDragGesturesAfterLongPress 换成 detectDragGestures：
-                    //   按下后移动超过系统 touch slop（约 8dp）就接管，不再等 500ms。
-                    //   两者不冲突 —— 手没移动时 onDragStart 不会触发，clickable 照常收到点击。
-                    detectDragGestures(
-                        onDragStart = {
-                            // 立即拖动不再有"长按"这件事，提示改用轻震（CLOCK_TICK），
-                            // 原来的 LONG_PRESS 震动在直接拖动时听起来很怪。
-                            try {
-                                if (com.xixi.hiking.nativeapp.data.UiPrefs.haptic) {
-                                    hapticView.performHapticFeedback(
-                                        android.view.HapticFeedbackConstants.CLOCK_TICK
+            // ② 图标文字（可见的那一份）—— 必须先画，胶囊（④）盖在它上面
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(pad)
+                    .pointerInput(tabW) {
+                        // 按下后超过 touch slop 就接管，不再等 500ms 长按。
+                        // 手没移动时 onDragStart 不会触发，clickable 照常收点击。
+                        detectDragGestures(
+                            onDragStart = {
+                                try {
+                                    if (com.xixi.hiking.nativeapp.data.UiPrefs.haptic) {
+                                        hapticView.performHapticFeedback(
+                                            android.view.HapticFeedbackConstants.CLOCK_TICK
+                                        )
+                                    }
+                                } catch (t: Throwable) {
+                                }
+                                dragPos = indicator.value
+                                velTracker.resetTracking()
+                                smoothedVel = 0f
+                                scope.launch { shapeVel.snapTo(0f) }
+                                dragging = true
+                            },
+                            onDrag = { change, amount ->
+                                change.consume()
+                                dragPos = (dragPos + amount.x / tabW)
+                                    .coerceIn(0f, lastIndex.toFloat())
+                                scope.launch { indicator.snapTo(dragPos) }
+
+                                // 速度：VelocityTracker 线性回归 + 指数平滑，
+                                // 然后**直接 snap**，绝不进 spring ——
+                                // 让 spring 去追高频速度会每帧重新瞄准，胶囊原地抽搐。
+                                try {
+                                    velTracker.addPosition(
+                                        change.uptimeMillis,
+                                        Offset(dragPos, 0f)
+                                    )
+                                    val raw = velTracker.calculateVelocity().x /
+                                        lastIndex.coerceAtLeast(1).toFloat()
+                                    smoothedVel += (raw - smoothedVel) * 0.30f
+                                } catch (t: Throwable) {
+                                    smoothedVel = 0f
+                                }
+                                scope.launch { shapeVel.snapTo(smoothedVel) }
+
+                                // 整条底栏跟手挪一点（最多 4dp），"被拽了一下"的实感
+                                scope.launch { panelShift.snapTo(panelShift.value + amount.x) }
+                            },
+                            onDragEnd = {
+                                dragging = false
+                                val idx = dragPos.roundToInt().coerceIn(0, lastIndex)
+                                val target = tabs.getOrNull(idx)
+                                if (target != null && target != liveCurrent) {
+                                    // 切页了：不要在这里 animateTo（会和上面的
+                                    // LaunchedEffect 抢同一个 Animatable，谁后启动谁赢）
+                                    onSelect(target)
+                                } else {
+                                    scope.launch {
+                                        indicator.animateTo(
+                                            idx.toFloat(),
+                                            spring(dampingRatio = 0.62f, stiffness = 420f)
+                                        )
+                                    }
+                                }
+                                // 形变/位移收回：临界阻尼直接躺平，绝不过冲
+                                scope.launch {
+                                    shapeVel.animateTo(
+                                        0f,
+                                        spring(dampingRatio = 1f, stiffness = 240f,
+                                            visibilityThreshold = 0.001f)
                                     )
                                 }
-                            } catch (t: Throwable) {
-                            }
-                            dragPos = indicator.value
-                            // ★速度采样从「这次拖动」重新开始，别把上一次的残余带进来
-                            velTracker.resetTracking()
-                            smoothedVel = 0f
-                            scope.launch { shapeVel.snapTo(0f) }
-                            dragging = true
-                        },
-                        onDrag = { change, amount ->
-                            change.consume()
-                            dragPos = (dragPos + amount.x / tabW)
-                                .coerceIn(0f, lastIndex.toFloat())
-                            scope.launch { indicator.snapTo(dragPos) }
-
-                            // ── 速度量测（squash & stretch 的输入）──────────────
-                            // 采样的是**浮点索引位置**，除以 lastIndex 归一化成
-                            // 「每秒跨过几整条底栏」，这样不同 tab 数手感一致
-                            // （官方 DampedDragAnimation.updateVelocity 也是这个除法）。
-                            //
-                            // ★两级平滑，缺一不可：
-                            //   ① VelocityTracker 内部已经是线性回归
-                            //   ② 再指数平滑一次（0.30），把单帧噪声压掉
-                            //   然后**直接 snap**，不进 spring —— 上一版就是让它进
-                            //   spring 追帧，才有"一直在跳"的那种抽搐。
-                            try {
-                                velTracker.addPosition(
-                                    change.uptimeMillis,
-                                    Offset(dragPos, 0f)
-                                )
-                                val raw = velTracker.calculateVelocity().x /
-                                    lastIndex.coerceAtLeast(1).toFloat()
-                                smoothedVel += (raw - smoothedVel) * 0.30f
-                            } catch (t: Throwable) {
-                                // 速度只是观感，取不到就当 0，绝不能因此崩
-                                smoothedVel = 0f
-                            }
-                            scope.launch { shapeVel.snapTo(smoothedVel) }
-
-                            // ── 面板惯性位移（官方 offsetAnimation）──────────────
-                            // 整条底栏跟着手指挪，最多 4dp（见 panelOffset 的封顶），
-                            // 松手 spring 回 0 —— "被拽着晃了一下"的手感。
-                            scope.launch { panelShift.snapTo(panelShift.value + amount.x) }
-                        },
-                        onDragEnd = {
-                            dragging = false
-                            val idx = dragPos.roundToInt().coerceIn(0, lastIndex)
-                            val target = tabs.getOrNull(idx)
-                            if (target != null && target != liveCurrent) {
-                                // ★切页了：**不要**在这里 animateTo。
-                                //   位置交给上面的 `LaunchedEffect(current)` 去滑 ——
-                                //   两处同时 animateTo 同一个 Animatable 会互相取消，
-                                //   谁后启动谁赢，就成了"松手后弹回去"（见上方长注释）。
-                                onSelect(target)
-                            } else {
-                                // 没切页（还在同一格 / 越界）→ 自己弹回该格。
-                                // 这里可以放心播动画，因为 current 没变、上面不会插手。
+                                scope.launch {
+                                    panelShift.animateTo(
+                                        0f,
+                                        spring(dampingRatio = 1f, stiffness = 300f,
+                                            visibilityThreshold = 0.5f)
+                                    )
+                                }
+                            },
+                            onDragCancel = {
+                                dragging = false
                                 scope.launch {
                                     indicator.animateTo(
-                                        idx.toFloat(),
-                                        spring(dampingRatio = 0.62f, stiffness = 420f)
+                                        tabs.indexOf(liveCurrent).toFloat(),
+                                        spring(dampingRatio = 0.8f, stiffness = 400f)
+                                    )
+                                }
+                                scope.launch {
+                                    shapeVel.animateTo(
+                                        0f,
+                                        spring(dampingRatio = 1f, stiffness = 240f,
+                                            visibilityThreshold = 0.001f)
+                                    )
+                                }
+                                scope.launch {
+                                    panelShift.animateTo(
+                                        0f,
+                                        spring(dampingRatio = 1f, stiffness = 300f,
+                                            visibilityThreshold = 0.5f)
                                     )
                                 }
                             }
-                            // ★形变收回：临界阻尼（dampingRatio = 1）直接躺平，
-                            //   绝不过冲 —— 过冲就是抖动。240 的刚度收得干净利落。
-                            scope.launch {
-                                shapeVel.animateTo(
-                                    0f,
-                                    spring(
-                                        dampingRatio = 1f,
-                                        stiffness = 240f,
-                                        visibilityThreshold = 0.001f
-                                    )
-                                )
-                            }
-                            // 面板位移回弹（官方 spring(1f, 300f, 0.5f)：临界阻尼，不晃）
-                            scope.launch {
-                                panelShift.animateTo(
-                                    0f,
-                                    spring(
-                                        dampingRatio = 1f,
-                                        stiffness = 300f,
-                                        visibilityThreshold = 0.5f
-                                    )
-                                )
-                            }
-                        },
-                        onDragCancel = {
-                            dragging = false
-                            scope.launch {
-                                // ★这里同样必须用 liveCurrent（旧的 current 会把胶囊送到错的格子）
-                                indicator.animateTo(
-                                    tabs.indexOf(liveCurrent).toFloat(),
-                                    spring(dampingRatio = 0.8f, stiffness = 400f)
-                                )
-                            }
-                            scope.launch {
-                                shapeVel.animateTo(
-                                    0f,
-                                    spring(
-                                        dampingRatio = 1f,
-                                        stiffness = 240f,
-                                        visibilityThreshold = 0.001f
-                                    )
-                                )
-                            }
-                            scope.launch {
-                                panelShift.animateTo(
-                                    0f,
-                                    spring(
-                                        dampingRatio = 1f,
-                                        stiffness = 300f,
-                                        visibilityThreshold = 0.5f
-                                    )
-                                )
-                            }
-                        }
-                    )
-                },
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            tabs.forEachIndexed { idx, t ->
-                val active = t == current
-
-                // ═══════════════════════════════════════════════════════════
-                //  ★★2026-12-03 第二版染色（用户：「我要的是染色，胶囊碰到一点
-                //     就要染一点蓝色。确认放到哪，哪里就是蓝色」）
-                //
-                //  第一版的问题是：胶囊宽一整格，我却拿"中心距离"算权重 ——
-                //  中心离得远时权重 0，即使胶囊边缘已经压到那格了，字还是灰的。
-                //
-                //  现在按**胶囊边缘接触**算：胶囊覆盖 [pos-0.5, pos+0.5] 格，
-                //  按钮占 [idx-0.5, idx+0.5] 格，重叠宽度 = 1 - |pos-idx|。
-                //  只要重叠 > 0 就染色，重叠越多越蓝 —— 碰到一点染一点。
-                //
-                //  再叠一层"按住时原页褪色"：拖动中所有格子底色统一退回中性灰，
-                //  只有被胶囊压住的那格才亮蓝。松手后落点那格 current 变更，
-                //  active 接管、保持亮蓝 ⇒ "确认放到哪，哪里就是蓝色"。
-                // ═══════════════════════════════════════════════════════════
-                // 读 dragPos（State）而不是 indicator.value：后者 snapTo 是 launch，慢一帧。
-                val overlap = (1f - kotlin.math.abs(dragPos - idx.toFloat()))
-                    .coerceIn(0f, 1f)
-                // 用 smoothstep 让"刚碰到"也立刻有可见的蓝，而不是淡到看不见
-                val eased = overlap * overlap * (3f - 2f * overlap)
-                val dragWeight = eased * tintStrength
-
-                // 静止：active 亮蓝、其余中性灰；拖动：全体先褪到灰
-                val resting = if (active) accent else neutralInk
-                val faded = androidx.compose.ui.graphics.lerp(resting, neutralInk, tintStrength)
-                val tinted = androidx.compose.ui.graphics.lerp(faded, accent, dragWeight)
-                // 拖动时正在被染到的格也加粗；原 active 褪色后不再加粗
-                val labelWeight = if (dragWeight > 0.35f ||
-                    (active && tintStrength < 0.5f)) FontWeight.Bold else FontWeight.Normal
-
-                // ══════════════════════════════════════════════════════════
-                //  ★★★2026-11-07 第六版按压反馈（用户：「把按压底删掉，不需要。
-                //     我想的是按压的时候，整个按钮可以像水玻璃一样小幅度弹动」）
-                //
-                //  第五版加的那层淡色圆角底被否掉了 —— 用户不要"变色块"，
-                //  要的是**形态上的轻微弹动**：像一块软玻璃被手指按下去，松手回弹。
-                //
-                //  ⇒ 去掉底色，只留形变，而且做成**非等比缩放**：
-                //       scaleX = 1 − 4.5%·p     （横向略微收）
-                //       scaleY = 1 − 7%·p       （纵向收得更多）
-                //     两个轴缩得不一样，才会"扁"一下 —— 等比缩只是变小，
-                //     压扁才像被手指按住的软材料，这是"水玻璃"和"缩小"的区别。
-                //
-                //  ⇒ 弹簧用 dampingRatio 0.38：低于 1 就会过冲，
-                //     按下的一瞬间冲过头再收回来，松手再弹一次 —— 那一哆嗦就是"弹动"。
-                //     幅度只有 4~7%，冲过头也就 1~2%，刚好在"有生气但不吵"的量级。
-                // ══════════════════════════════════════════════════════════
-                val tabInteraction = remember { MutableInteractionSource() }
-                val pressed by tabInteraction.collectIsPressedAsState()
-                val pressProgress by androidx.compose.animation.core.animateFloatAsState(
-                    targetValue = if (pressed) 1f else 0f,
-                    animationSpec = spring(dampingRatio = 0.38f, stiffness = 620f),
-                    label = "navPress"
+                        )
+                    },
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                TabsItems(
+                    tabWDp = tabWDp, current = current,
+                    dragPos = dragPos, tintStrength = tintStrength,
+                    interactive = true, hapticView = hapticView, onSelect = onSelect
                 )
+            }
 
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        // ★形变加在整格上：graphicsLayer 只影响绘制、不影响测量和命中，
-                        //   按下去画面会缩，但可点区域还是整格，不会越按越难点。
-                        .graphicsLayer {
-                            val p = pressProgress
-                            scaleX = 1f - 0.045f * p
-                            scaleY = 1f - 0.070f * p
-                        }
-                        // ★★★方块的真身：**点击涟漪**（2026-11-02 第六次，也是最后一次）
-                        //   `clickable` 默认会画 ripple，颜色取自 onSurface ——
-                        //   浅色主题是灰、深色主题是白（用户的原话刚好对上）。
-                        //   涟漪的边界是**节点的矩形**，扩散后要几百毫秒才淡出，
-                        //   于是看起来就是"椭圆按钮背后一块灰/白方块，一直在"。
-                        //   之前几轮我一直在查离屏层、阴影、clip，全查错了方向。
-                        //   底栏不需要涟漪（胶囊本身有按下凸显），这里 indication 传 null。
-                        .clickable(
-                            interactionSource = tabInteraction,
-                            indication = null
-                        ) {
-                            // ★震动：Web 版是全局 click 委托（tab-btn 也在列表里）
-                            SafeTap.tap(hapticView)
-                            SafeTap.run { onSelect(t) }
-                        },
-                    verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    // ★★灵动感（2026-11-02）：选中时图标弹一下、整体轻微上浮。
-                    //   用 spring 的**低阻尼**（0.45）制造一次可见的回弹，
-                    //   不是生硬的线性缩放 —— 这一下"弹"就是所谓的灵动。
-                    val iconScale by androidx.compose.animation.core.animateFloatAsState(
-                        targetValue = if (active) 1.2f else 1f,
-                        animationSpec = spring(dampingRatio = 0.45f, stiffness = 780f),
-                        label = "navIconScale"
+            // ③ 镜像层：录一份完全相同的图标给胶囊采样（alpha=0，画了看不见）
+            //   ★Modifier 前缀必须与 ② 一模一样（fillMaxSize().padding(pad)）：
+            //     差 1dp，采样就整体错位 —— 这正是"只折射上半截"的根因。
+            //   ★alpha(0f) 必须在 layerBackdrop 之前（外层），否则录进去的也是透明的。
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(pad)
+                    .alpha(0f)
+                    // ★镜像层是给胶囊采样的**纯视觉副本**，必须对无障碍隐藏：
+                    //   否则读屏会把 4 个标签读两遍，语义树里也会出现两个同名节点
+                    //   （测试里 onNode(hasText("记录")) 直接报"找到 2 个"）。
+                    .clearAndSetSemantics { }
+                    .layerBackdrop(tabsBd)
+            ) {
+                TabsItems(
+                    tabWDp = tabWDp, current = current,
+                    dragPos = dragPos, tintStrength = tintStrength,
+                    interactive = false, hapticView = hapticView, onSelect = onSelect,
+                    // 放大 15%：胶囊采样这一份 ⇒ 胶囊里的图标文字比外面大一号，
+                    // 看上去就是"被玻璃放大了一档"，而不是"贴在玻璃上"。
+                    magnify = 1.15f
+                )
+            }
+
+            // ④ 选中胶囊 —— 盖在图标之上，采样「页面 + 底栏玻璃 + 镜像图标」
+            //   所以胶囊里看到的就是被折射的图标和文字。
+            //   跟手滑 + 速度形变 + 按压鼓起都只改自己的 graphicsLayer（链结构不变，无残影）。
+            Box(
+                modifier = Modifier
+                    .offset {
+                        IntOffset(
+                            // BoxWithConstraints 本身无 padding，胶囊 offset 要自己带 padPx
+                            (indicator.value * tabW + padPx).roundToInt(),
+                            padPx.roundToInt()
+                        )
+                    }
+                    .width(pillWDp)
+                    .height(pillHDp)
+                    .graphicsLayer {
+                        val s = pillScale(shapeVel.value, pressProgress, 1f)
+                        scaleX = s.first
+                        scaleY = s.second
+                        translationY = -1.dp.toPx() * pressProgress
+                    }
+                    .liquidGlassSurface(
+                        // ★采样 combined：页面 + 底栏 + 镜像图标 ⇒ 胶囊内部是真·折射后的图标文字
+                        backdrop = pillBd,
+                        // 胶囊圆角 = 高度的一半（56 / 2 = 28）⇒ 真胶囊，不是圆角矩形
+                        corner = 28,
+                        // ★「狠」不靠带宽，靠放大：
+                        //   · 带宽只决定"多大面积参与弯折"，22dp 已覆盖胶囊大半圈，
+                        //     中间只剩平面 —— 这旋钮到顶了，对观感几乎没贡献。
+                        //   · 位移决定"弯多狠"，可它带方向性：5dp 就把正圆环拉成竖椭圆，
+                        //     像图标被拉坏。所以位移守在 3.5dp（官方 lens 的 0.71 比例）。
+                        //   · 真正的狠劲来自镜像层 magnify 1.15：等比放大，圆还是圆。
+                        // ★色散必须关：11sp 的字被 3dp 色散镶一圈彩边，像压坏的印刷品。
+                        // ★frost 必须是 0：胶囊采样的是镜像图标 + 文字，任何模糊都在糊字。
+                        refract = 14f,
+                        refractAmount = 3.5f,
+                        chromatic = false,
+                        depth = false,
+                        frost = 0f,
+                        // 白膜不能太厚：图标现在在胶囊**里面**，膜越厚字越淡
+                        veilAlpha = 0.10f,
+                        tint = if (dark) Color(0xFF8FA6DC) else Color(0xFFE3EBFF),
+                        tintAlpha = 0.05f,
+                        topHighlight = true,
+                        showShadow = false,
+                        edgeWidth = 0.42f
                     )
-                    val lift by androidx.compose.animation.core.animateFloatAsState(
-                        targetValue = if (active) -1.5f else 0f,
-                        animationSpec = spring(dampingRatio = 0.6f, stiffness = 700f),
-                        label = "navLift"
-                    )
-                    Icon(
-                        imageVector = t.icon,
-                        contentDescription = t.label,
-                        tint = tinted,
-                        modifier = Modifier
-                            .size(21.dp)
-                            .graphicsLayer {
-                                // 按压缩放在整格上，这里只留选中放大
-                                scaleX = iconScale
-                                scaleY = iconScale
-                                translationY = lift.dp.toPx()
-                            }
-                    )
-                    Spacer(Modifier.height(2.dp))
-                    Text(
-                        text = t.label,
-                        fontSize = 10.sp,
-                        color = tinted,
-                        fontWeight = labelWeight,
-                        modifier = Modifier.graphicsLayer {
-                            translationY = lift.dp.toPx() * 0.5f
-                        }
-                    )
-                }       // ← 闭合 tab 的 Column
-            }           // ← 闭合 tabs.forEach
-        }               // ← 闭合图标 Row
-    }                   // ← 闭合 BoxWithConstraints
-}                       // ← 闭合 GlassBottomBar
+            )
+        }
+    }
+}
 
 // ══════════════════════════════════════════════════════════════════
 //  顶栏 —— 真模糊 + 羽化过渡（2026-11-02 重做）

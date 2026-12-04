@@ -53,9 +53,10 @@ class BottomBarDragTest {
     val composeRule = createComposeRule()
 
     private val barWidth = 320.dp
-    private val barHeight = 60.dp
-    /** GlassBottomBar 内部的水平内边距（源码里 pad = 6.dp），算坐标要用 */
-    private val innerPad = 6.dp
+    // ★2026-12-04 尺寸跟随源码改版（官方 LiquidBottomTabs：条高 64dp、pad 4dp）
+    private val barHeight = 64.dp
+    /** GlassBottomBar 内部的水平内边距（源码里 pad = 4.dp），算坐标要用 */
+    private val innerPad = 4.dp
     private val tabCount = 4
 
     @Test

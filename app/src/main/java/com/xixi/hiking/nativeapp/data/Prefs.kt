@@ -28,8 +28,6 @@ object Prefs {
     const val KEY_RECORDS_VIEW = "records_view_list"          // 记录页 true=列表 / false=山册
     // ★2026-11-04 每页条数（对齐 Web 的 RemoteConfig pageSize：5~50，默认 10）
     const val KEY_PAGE_SIZE = "page_size"
-    // ★2026-12-04 悬浮添加钮的位置（"x,y"，单位 dp）。用户可拖动，松手就存这里。
-    const val KEY_FAB_POS = "fab_pos_dp"
 
     // ★2026-11-05 同步状态（对齐 web 的 showSyncStatusModal）：
     //   上次同步时间 / 结果 / 做了什么。写这三条是为了让「同步状态」弹窗有内容可显示 ——

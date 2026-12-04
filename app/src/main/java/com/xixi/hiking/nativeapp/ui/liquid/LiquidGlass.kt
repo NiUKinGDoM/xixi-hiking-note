@@ -311,7 +311,24 @@ fun Modifier.liquidGlassSurface(
      * 底栏和胶囊这种细长条在 0.7dp 下白边会显得比玻璃本身还抢眼，
      * 传 0.42f 收成一道发丝线。传 0f 等于关掉边缘高光。
      */
-    edgeWidth: Float = 0.7f
+    edgeWidth: Float = 0.7f,
+    /**
+     * 折射**位移量**（dp）。不传（<0）就按自动公式算（band × 1.1 或 1.5）。
+     *
+     * ★胶囊专用（2026-12-04 对齐待办 app）：官方 LiquidBottomTabs 的胶囊用的是
+     *   `lens(10dp 位移, 14dp 带高)` —— 位移只有带高的 0.71 倍。
+     *   自动公式算出来是 1.5 倍，胶囊里装着图标和文字时会被扯烂（字变成彩虹条）。
+     *   而且位移越小，往外"捞"景物的距离越短：位移 > 11dp 就会把底栏下沿那条
+     *   高光拽进胶囊里，底部出现一条亮带 + 彩虹碎点。
+     */
+    refractAmount: Float = -1f,
+    /**
+     * 色散（边缘彩虹）。默认开，是液态玻璃的招牌。
+     * ★胶囊要关（2026-12-04）：胶囊里装的是 11sp 的文字和 24dp 的图标，
+     *   细笔画上 3~4dp 的色散会把每个字都镶一圈彩边，看着像压坏的印刷品。
+     *   几何弯折留着，彩虹去掉 —— 那才是"透过厚玻璃看字"的样子。
+     */
+    chromatic: Boolean = true
 ): Modifier = composed {
     val isDark = LocalIsDark.current
 
@@ -345,7 +362,7 @@ fun Modifier.liquidGlassSurface(
 
     // 效果链用 remember 锁住：DrawBackdropElement.equals 比的是 lambda 引用，
     // 每次重组新建 lambda ⇒ 每次都判不等 ⇒ 绘制缓存全废（滚动会掉帧）。
-    val effects: BackdropEffectScope.() -> Unit = remember(refract, frost, depth) {
+    val effects: BackdropEffectScope.() -> Unit = remember(refract, frost, depth, refractAmount, chromatic) {
         {
             // ★先 lens 再 blur：
             //   lens 会把 padding 设成折射高度（采样时要多取一圈），
@@ -359,6 +376,13 @@ fun Modifier.liquidGlassSurface(
                     val band = if (depth) {
                         maxOf(h, size.height * 0.5f)
                     } else h
+                    // ★位移量：传了 refractAmount 就用它（胶囊走官方 0.71 比例），
+                    //   没传就走原来的自动公式。
+                    val amount = if (refractAmount >= 0f) {
+                        refractAmount.dp.toPx()
+                    } else {
+                        band * (if (depth) 1.1f else 1.5f)
+                    }
                     lens(
                         refractionHeight = band,
                         // ★折射量从 1.8 提到 2.8（2026-11-02「反射再多一点」）：
@@ -366,9 +390,9 @@ fun Modifier.liquidGlassSurface(
                         //   只加 height 会变成一圈模糊的过渡带；加 amount 才是真的把景往边上拽。
                         // ★系数随高度联动：refract 提到 22dp 后，2.8 倍位移≈62dp，
                         //   画面会被扯成万花筒；降到 1.5 倍≈33dp，弯得明显但不失真。
-                        refractionAmount = band * (if (depth) 1.1f else 1.5f),
+                        refractionAmount = amount,
                         depthEffect = depth,
-                        chromaticAberration = true
+                        chromaticAberration = chromatic
                     )
                 } catch (t: Throwable) {
                     LiquidGlass.markLensBroken()
@@ -379,13 +403,18 @@ fun Modifier.liquidGlassSurface(
             //   现在 frost 只负责"加一点毛感"，真正的玻璃质感交给折射和边缘。
             // ★blur 也必须包 try：真机上 RenderEffect 的创建同样可能抛
             //   （个别 OEM 的驱动/SDK 组合），在 draw 阶段抛出来就是闪退。
-            try {
-                // ★半径封顶 10dp：弹窗 frost 0.8 原本算到 11.4dp，
-                //   大半径 RenderEffect 在真机上很吃 GPU，也是弹窗崩溃的嫌疑之一
-                val r = (1f + frost * 13f).coerceAtMost(10f)
-                blur(radius = r.dp.toPx())
-            } catch (t: Throwable) {
-                // 没有模糊就只是少了点毛感，玻璃本体还在
+            // ★frost <= 0 时**完全不调 blur**（2026-12-04）：原来最低也糊 1dp，
+            //   那时候胶囊采样的是页面，1dp 看不出来；现在胶囊采样的是「镜像图标 +
+            //   文字」，1.65dp 的模糊直接把 11sp 的字化成色块。要清晰就真的别糊。
+            if (frost > 0f) {
+                try {
+                    // ★半径封顶 10dp：弹窗 frost 0.8 原本算到 11.4dp，
+                    //   大半径 RenderEffect 在真机上很吃 GPU，也是弹窗崩溃的嫌疑之一
+                    val r = (1f + frost * 13f).coerceAtMost(10f)
+                    blur(radius = r.dp.toPx())
+                } catch (t: Throwable) {
+                    // 没有模糊就只是少了点毛感，玻璃本体还在
+                }
             }
         }
     }
