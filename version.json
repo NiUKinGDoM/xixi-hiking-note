@@ -1,8 +1,8 @@
 {
-  "tag": "v1.1.2.5",
-  "version": "1.1.2.5",
-  "apk": "tuxiaoji-v1.1.2.5.apk",
-  "url": "https://github.com/NiUKinGDoM/xixi-hiking-note/releases/download/v1.1.2.5/tuxiaoji-v1.1.2.5.apk",
-  "notes": "【修复】\n- 上一版改了隐私政策和免责声明，但漏了更新条款版本号 —— 老用户打开不会重新看到同意弹窗，等于政策改了却没告知。这版补上（条款版本 2026-12-04），打开会重新征求一次同意。",
-  "published": "2026-12-04T13:19:02"
+  "tag": "v1.1.2.6",
+  "version": "1.1.2.6",
+  "apk": "tuxiaoji-v1.1.2.6.apk",
+  "url": "https://github.com/NiUKinGDoM/xixi-hiking-note/releases/download/v1.1.2.6/tuxiaoji-v1.1.2.6.apk",
+  "notes": "【优化】\n- 检测更新去掉不可靠的 jsDelivr，只留官网源（国内直连、发版自动同步），官网不通才回 GitHub\n\n【修复】\n- 通知补上震动：计划提醒、备份提醒现在会振一下（原来只有声音），可在系统通知设置里关\n\n【说明】\n- 检测更新更快了：不用再干等几个失效的 CDN 节点超时",
+  "published": "2026-12-04T16:35:40"
 }
