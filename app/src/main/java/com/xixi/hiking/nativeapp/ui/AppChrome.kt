@@ -215,8 +215,10 @@ private fun TabsItems(
         )
 
         // ★灵动感：选中时图标弹一下 + 微微上浮（低阻尼 spring 才有回弹）
+        //   放大从 1.18 收到 1.12：图标已经收到 20dp，选中再放到 1.18
+        //   等于又胖回 22.4dp，白收小一号。
         val iconScale by androidx.compose.animation.core.animateFloatAsState(
-            targetValue = if (active) 1.18f else 1f,
+            targetValue = if (active) 1.10f else 1f,
             animationSpec = spring(dampingRatio = 0.45f, stiffness = 780f),
             label = "navIconScale$idx"
         )
@@ -253,9 +255,17 @@ private fun TabsItems(
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 // 镜像层整体放大：胶囊里的图标文字因此比外面大一号
-                modifier = if (magnify == 1f) Modifier else Modifier.graphicsLayer {
-                    scaleX = magnify
-                    scaleY = magnify
+                modifier = Modifier.graphicsLayer {
+                    if (magnify != 1f) {
+                        scaleX = magnify
+                        scaleY = magnify
+                    }
+                    // ★★2026-12-04 视觉重心下移 1.2dp。
+                    //   布局上这一列是居中的，但"墨迹"偏上：选中图标带 1.10 放大
+                    //   + 上浮 1.5dp，往上多探了约 2dp；而 Text 的行高在字下方
+                    //   留的空白又多。收小到 19dp/8.5sp 之后这 4dp 的差别肉眼可见
+                    //   （图标贴着胶囊顶、文字下方空一大块），这里补回来。
+                    translationY = 1.2.dp.toPx()
                 }
             ) {
                 Icon(
@@ -263,17 +273,22 @@ private fun TabsItems(
                     contentDescription = t.label,
                     tint = tinted,
                     modifier = Modifier
-                        .size(22.dp)
+                        // ★★2026-12-04 图标 22 → 19dp、文字 10 → 9sp。
+                        //   底栏缩到 60dp 后它们若还是原尺寸，48dp 的胶囊里
+                        //   上下只剩 1px 空隙，整格像"塞满了"（用户：「图标和文字
+                        //   大小，你都没改小啊」）。收小之后内容块 ≈ 34dp，
+                        //   胶囊上下各留 7dp 呼吸。
+                        .size(19.dp)
                         .graphicsLayer {
                             scaleX = iconScale
                             scaleY = iconScale
                             translationY = lift.dp.toPx()
                         }
                 )
-                Spacer(Modifier.height(2.dp))
+                Spacer(Modifier.height(1.dp))
                 Text(
                     text = t.label,
-                    fontSize = 10.sp,
+                    fontSize = 9.sp,
                     color = tinted,
                     fontWeight = labelWeight,
                     modifier = Modifier.graphicsLayer {
