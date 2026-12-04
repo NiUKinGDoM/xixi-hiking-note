@@ -326,10 +326,19 @@ object Updater {
     private fun nums(s: String): List<Int> =
         Regex("\\d+").findAll(s).mapNotNull { it.value.toIntOrNull() }.toList()
 
-    /** 打开下载页（浏览器）—— 只在应用内下载失败时兜底用 */
+    /**
+     * 打开下载页（浏览器）—— 只在应用内下载失败时兜底用。
+     *
+     * ★★2026-12-04 改走官网：原来直接开 GitHub releases 页，国内要么打不开、
+     *   要么一堆英文让用户懵。官网 `/download` 是 CF Pages 的边缘函数，
+     *   会按 UA 自动分流到最快的镜像（gh-proxy / gh.xmly），且已指向原生版仓库。
+     *   用户看到的是自己的下载页，点一下就下，不用在 GitHub 里找 apk 资产。
+     *
+     * 参数 url 保留是为了不改调用点签名；这里故意忽略它 —— 官网比裸 GitHub 直链更合适。
+     */
     fun openDownload(ctx: Context, url: String) {
         try {
-            val u = url.ifBlank { "https://github.com/NiUKinGDoM/xixi-hiking-note/releases" }
+            val u = "https://xixi-hiking-site.pages.dev/download?src=app-fallback"
             ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u)).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             })

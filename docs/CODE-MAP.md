@@ -28,7 +28,7 @@
 | `data/RelativeTime.kt` | 32 |  |
 | `data/SecretBox.kt` | 101 |  |
 | `data/Trace.kt` | 77 |  |
-| `data/Updater.kt` | 341 |  |
+| `data/Updater.kt` | 350 |  |
 | `data/WebDavClient.kt` | 509 |  |
 | `ui/AppChrome.kt` | 998 | `pillScale`、`GlassBottomBar`、`featherAlpha`、`featherBrush`、`TopGlassBar`、`FpsPill`、`rememberFps`、`rememberFpsStat` |
 | `ui/Aurora.kt` | 205 | `AuroraLayer`、`Spot`、`seg`、`smooth` |
@@ -56,18 +56,18 @@
 | `ui/records/RecordDetailDialog.kt` | 374 | `RecordDetailDialog`、`Pill`、`fmt1`、`fmtDur` |
 | `ui/records/RecordEditDialog.kt` | 514 | `diffLabel`、`normalizeDateInput`、`RecordEditDialog`、`displayDateTime`、`exifDateTime` |
 | `ui/records/RecordListScreen.kt` | 932 | `RecordListScreen`、`RecordRow`、`RoundIconButton`、`RecordsGuideCard`、`SmallPill`、`PagerButton`、`SortHeader` |
-| `ui/settings/AboutDialogs.kt` | 941 | `Clause`、`LegalClauseCard`、`DocDialog`、`PrivacyPolicyDialog`、`DisclaimerDialog`、`ChangelogDialog`、`VersionBlock`、`parseChangelogBody` … |
+| `ui/settings/AboutDialogs.kt` | 945 | `Clause`、`LegalClauseCard`、`DocDialog`、`PrivacyPolicyDialog`、`DisclaimerDialog`、`ChangelogDialog`、`VersionBlock`、`parseChangelogBody` … |
 | `ui/settings/CloudBackupsDialog.kt` | 292 | `CloudBackupsDialog` |
-| `ui/settings/FullChangelog.kt` | 738 |  |
+| `ui/settings/FullChangelog.kt` | 746 |  |
 | `ui/settings/LocalBackupsDialog.kt` | 320 | `LocalBackupsDialog`、`agoText` |
 | `ui/settings/PhotoUsageDialog.kt` | 315 | `PhotoUsageDialog`、`sizeParts` |
 | `ui/settings/SettingsComponents.kt` | 412 | `indigoColor`、`SettingsGroup`、`SettingsItem`、`GlassSwitch`、`GridGlassButton` |
 | `ui/settings/SettingsScreen.kt` | 818 | `SettingsScreen` |
-| `ui/settings/SettingsSections.kt` | 836 | `AppearanceSection`、`AboutSection`、`MiscSection`、`DataSection` |
+| `ui/settings/SettingsSections.kt` | 866 | `AppearanceSection`、`AboutSection`、`MiscSection`、`DataSection` |
 | `ui/settings/SettingsWidgets.kt` | 492 | `openUrl`、`AboutLink`、`ExportOpt`、`ioScope`、`InfoTile`、`StatInline`、`SettingRow`、`androidxClip` … |
 | `ui/settings/SyncConfigDialog.kt` | 193 | `SyncConfigDialog`、`ReadOnlyRow` |
 | `ui/share/ShareCardDialog.kt` | 547 | `ShareCardDialog`、`CardMetric`、`renderCardToFile`、`renderCardBitmap`、`probeFont`、`drawShareRow`、`moodText`、`weatherText` … |
 | `ui/theme/Design.kt` | 130 |  |
 | `ui/theme/Theme.kt` | 277 | `AppTextScale`、`HikingTheme` |
 
-**合计 65 个文件、25026 行**
+**合计 65 个文件、25077 行**

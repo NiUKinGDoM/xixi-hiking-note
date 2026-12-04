@@ -12,6 +12,14 @@ package com.xixi.hiking.nativeapp.ui.settings
  * 条目写"用户看得见的变化"，不写内部实现。
  */
 val NativeChangelog: List<Pair<String, String>> = listOf(
+    "v1.1.2.4" to
+        "【新增】\n" +
+        "- 「关于应用」加回 GitHub 和官方网站两个入口，一行横排，点一下用浏览器打开\n" +
+        "\n" +
+        "【优化】\n" +
+        "- 应用内下载失败后改用浏览器打开官网下载页（自动选最快通道，比 GitHub 页面好懂）\n" +
+        "- 隐私政策、免责声明同步现状：官网是更新首选源、仓库地址改成原生版的、标注网页版已停更\n",
+
     "v1.1.2.3" to
         "【修复】\n" +
         "- 删掉上一版底栏胶囊两侧的折射光边\n" +

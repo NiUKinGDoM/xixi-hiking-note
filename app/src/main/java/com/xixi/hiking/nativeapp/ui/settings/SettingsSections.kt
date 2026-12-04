@@ -15,7 +15,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -136,6 +138,8 @@ internal fun AboutSection(
     onDisclaimer: () -> Unit,
     onSupport: () -> Unit
 ) {
+        // 外链入口要用：@Composable 作用域取一次，lambda 里不能调 LocalContext.current
+        val linkCtx = androidx.compose.ui.platform.LocalContext.current
         // ── 关于应用（Web: .about-card）────────────────────
         SettingsGroup(
             title = "关于应用",
@@ -229,9 +233,35 @@ internal fun AboutSection(
                             .padding(horizontal = 14.dp, vertical = 8.dp)
                     ) { Text("更新日志", fontSize = 13.sp, color = Ink) }
                 }
-                // ★★2026-11-04 用户：「关于应用里的 github 和官方网站先删掉」
-                //   这两个外链先撤掉（页面内容和版本未必同步，指向外面容易误导）。
-                //   函数 AboutLink / openUrl 保留，以后要加回来直接调即可。
+                // ★★2026-12-04 按用户要求加回 GitHub + 官网入口（对齐 web 版）。
+                //   2026-11-04 曾因「页面内容和版本未必同步」撤掉，现在 web 版已停更、
+                //   原生版是唯一活跃版本，官网下载入口也已指向原生版仓库，
+                //   两个入口不再误导。AboutLink / openUrl 是现成的，直接调。
+                //   放在四个按钮**下面**（web 版是「Made by」上方那行），一行横排。
+                Spacer(Modifier.height(6.dp))
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(18.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    com.xixi.hiking.nativeapp.ui.settings.AboutLink(
+                        icon = Icons.Filled.Code,
+                        label = "GitHub"
+                    ) {
+                        com.xixi.hiking.nativeapp.ui.settings.openUrl(
+                            linkCtx,
+                            "https://github.com/NiUKinGDoM/xixi-hiking-note"
+                        )
+                    }
+                    com.xixi.hiking.nativeapp.ui.settings.AboutLink(
+                        icon = Icons.Filled.Public,
+                        label = "官方网站"
+                    ) {
+                        com.xixi.hiking.nativeapp.ui.settings.openUrl(
+                            linkCtx,
+                            "https://xixi-hiking-site.pages.dev"
+                        )
+                    }
+                }
             }
         }
 }
