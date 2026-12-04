@@ -1,8 +1,8 @@
 {
-  "tag": "v1.1.2.10",
-  "version": "1.1.2.10",
-  "apk": "tuxiaoji-v1.1.2.10.apk",
-  "url": "https://github.com/NiUKinGDoM/xixi-hiking-note/releases/download/v1.1.2.10/tuxiaoji-v1.1.2.10.apk",
-  "notes": "【优化】\n- 底栏照待办 app 最新版重做：四格胶囊贴合内沿、图标透过玻璃折射放大，按压不再鼓出页面\n- 悬浮添加钮固定到底栏右上角（与待办同位置），不再可拖动",
-  "published": "2026-12-04T22:06:44"
+  "tag": "v1.1.3.0",
+  "version": "1.1.3.0",
+  "apk": "tuxiaoji-v1.1.3.0.apk",
+  "url": "https://github.com/NiUKinGDoM/xixi-hiking-note/releases/download/v1.1.3.0/tuxiaoji-v1.1.3.0.apk",
+  "notes": "【优化】\n- 底栏液态玻璃恢复：去掉那层白膜、折射位移恢复，背后的内容会真的在玻璃里弯折、透色\n- 底栏尺寸回到原来的手感：高度 60、左右留白 40，不再横跨整屏\n- 悬浮添加钮跟着底栏右端走，和待办 app 同一处",
+  "published": "2026-12-04T23:10:27"
 }
