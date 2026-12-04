@@ -1,8 +1,8 @@
 {
-  "tag": "v1.1.2.9",
-  "version": "1.1.2.9",
-  "apk": "tuxiaoji-v1.1.2.9.apk",
-  "url": "https://github.com/NiUKinGDoM/xixi-hiking-note/releases/download/v1.1.2.9/tuxiaoji-v1.1.2.9.apk",
-  "notes": "【优化】\n- 悬浮添加钮改为可拖动（松手记住位置）；修一进计划页/记录页闪退（采样源自引用）",
-  "published": "2026-12-04T19:45:49"
+  "tag": "v1.1.2.10",
+  "version": "1.1.2.10",
+  "apk": "tuxiaoji-v1.1.2.10.apk",
+  "url": "https://github.com/NiUKinGDoM/xixi-hiking-note/releases/download/v1.1.2.10/tuxiaoji-v1.1.2.10.apk",
+  "notes": "【优化】\n- 底栏照待办 app 最新版重做：四格胶囊贴合内沿、图标透过玻璃折射放大，按压不再鼓出页面\n- 悬浮添加钮固定到底栏右上角（与待办同位置），不再可拖动",
+  "published": "2026-12-04T22:06:44"
 }
