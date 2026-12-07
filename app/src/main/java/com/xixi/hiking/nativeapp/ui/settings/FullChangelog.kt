@@ -12,6 +12,14 @@ package com.xixi.hiking.nativeapp.ui.settings
  * 条目写"用户看得见的变化"，不写内部实现。
  */
 val NativeChangelog: List<Pair<String, String>> = listOf(
+    "v1.1.3.3" to
+        "【优化】\n" +
+        "- 顶栏改回正常模糊（自写的 9 点采样在大半径下会把文字叠成重影）；顺手修了 AGP 9 之后混淆体检的资源误报\n",
+
+    "v1.1.3.2" to
+        "【优化】\n" +
+        "- 液态玻璃库升 2.0.2：按下扫光 + 边缘彩边 + 磨砂颗粒 + 顶栏渐进模糊，清掉 haze\n",
+
     "v1.1.3.1" to
         "【优化】\n" +
         "- 底栏图标和文字收小一档：图标 19dp、字号 9sp，选中放大的幅度也收住了，胶囊里重新有呼吸感\n" +

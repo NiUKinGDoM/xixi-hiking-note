@@ -41,7 +41,6 @@ import com.xixi.hiking.nativeapp.ui.theme.Radii
 import com.xixi.hiking.nativeapp.ui.theme.Ink
 import com.xixi.hiking.nativeapp.ui.theme.AccentIndigo
 import com.xixi.hiking.nativeapp.ui.theme.LocalIsDark
-import dev.chrisbanes.haze.HazeState
 
 /**
  * ★自绘控件集 —— 2026-11-01
@@ -179,7 +178,6 @@ fun GlassButton(
  */
 @Composable
 fun GlassConfirm(
-    hazeState: HazeState,
     title: String,
     message: String,
     confirmText: String = "确定",
@@ -198,7 +196,6 @@ fun GlassConfirm(
 ) {
     GlassOverlay(
         bottomClose = false,
-        hazeState = hazeState,
         onDismiss = onCancel,
         // 字号放大后需要更多横向空间
         maxWidthFraction = 0.86f,

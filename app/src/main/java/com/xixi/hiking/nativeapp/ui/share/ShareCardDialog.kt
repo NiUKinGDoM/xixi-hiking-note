@@ -74,7 +74,6 @@ import kotlin.math.roundToInt
 fun ShareCardDialog(
     record: RecordEntity,
     photos: List<PhotoEntity>,
-    hazeState: dev.chrisbanes.haze.HazeState,
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
@@ -83,7 +82,7 @@ fun ShareCardDialog(
     var saveOk by remember { mutableStateOf(true) }
 
     com.xixi.hiking.nativeapp.ui.GlassOverlay(
-        hazeState = hazeState, onDismiss = onDismiss, maxWidthFraction = 0.88f, corner = 26,
+        onDismiss = onDismiss, maxWidthFraction = 0.88f, corner = 26,
         // ★2026-11-03 本弹窗下面已经有「取消 / 保存并分享」，再挂一条"关闭"就是三个同义按钮
         bottomClose = false
     ) {

@@ -42,10 +42,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.xixi.hiking.nativeapp.data.RecordEntity
 import com.xixi.hiking.nativeapp.data.parseRecordDate
+import com.xixi.hiking.nativeapp.ui.appLocale
 import com.xixi.hiking.nativeapp.ui.GlassOverlay
 import com.xixi.hiking.nativeapp.ui.theme.AccentIndigo
 import com.xixi.hiking.nativeapp.ui.theme.LocalIsDark
-import dev.chrisbanes.haze.HazeState
 import java.util.Calendar
 import java.util.Locale
 import com.xixi.hiking.nativeapp.ui.theme.Ink
@@ -139,7 +139,6 @@ fun calcYearStats(records: List<RecordEntity>, year: Int): YearStats {
 @Composable
 fun YearReviewDialog(
     records: List<RecordEntity>,
-    hazeState: HazeState,
     initialYear: Int,
     onDismiss: () -> Unit
 ) {
@@ -151,7 +150,6 @@ fun YearReviewDialog(
     val cmp = compare && last.has
 
     GlassOverlay(
-        hazeState = hazeState,
         onDismiss = onDismiss,
         maxWidthFraction = 0.92f,
         corner = 22,
@@ -323,9 +321,9 @@ fun YearReviewDialog(
                     )
                     MetricCard(
                         label = "总里程",
-                        value = String.format(Locale.getDefault(), "%.1f", cur.km),
+                        value = String.format(appLocale(), "%.1f", cur.km),
                         unit = "km",
-                        oldValue = if (cmp) String.format(Locale.getDefault(), "%.1f", last.km) else null,
+                        oldValue = if (cmp) String.format(appLocale(), "%.1f", last.km) else null,
                         change = if (cmp) pctChange(cur.km, last.km) else null,
                         modifier = Modifier.weight(1f)
                     )
@@ -349,8 +347,8 @@ fun YearReviewDialog(
                     )
                     MetricCard(
                         label = "平均里程",
-                        value = String.format(Locale.getDefault(), "%.1f", cur.avgKm), unit = "km",
-                        oldValue = if (cmp) String.format(Locale.getDefault(), "%.1f", last.avgKm) else null,
+                        value = String.format(appLocale(), "%.1f", cur.avgKm), unit = "km",
+                        oldValue = if (cmp) String.format(appLocale(), "%.1f", last.avgKm) else null,
                         change = if (cmp) pctChange(cur.avgKm, last.avgKm) else null,
                         modifier = Modifier.weight(1f)
                     )

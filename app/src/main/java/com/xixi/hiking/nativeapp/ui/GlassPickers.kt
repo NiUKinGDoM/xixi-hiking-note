@@ -39,7 +39,6 @@ import com.xixi.hiking.nativeapp.ui.liquid.glassStatic
 import com.xixi.hiking.nativeapp.ui.theme.Ink
 import com.xixi.hiking.nativeapp.ui.theme.LocalIsDark
 import com.xixi.hiking.nativeapp.ui.theme.Radii
-import dev.chrisbanes.haze.HazeState
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -63,7 +62,6 @@ fun GlassDateTimePicker(
     initial: String,
     /** false = 只选日期（编辑计划）；true = 日期 + 时分（编辑记录）*/
     withTime: Boolean,
-    hazeState: HazeState,
     onDismiss: () -> Unit,
     /** 回传："yyyy-MM-dd"（withTime=false）或 "yyyy-MM-dd'T'HH:mm:ss"（withTime=true）*/
     onConfirm: (String) -> Unit
@@ -105,7 +103,6 @@ fun GlassDateTimePicker(
     }
 
     GlassOverlay(
-        hazeState = hazeState,
         onDismiss = onDismiss,
         maxWidthFraction = 0.92f,
         corner = 22
@@ -350,7 +347,6 @@ val WeatherOptions: List<Pair<String, String>> = listOf(
 fun MoodWeatherPicker(
     isMood: Boolean,
     current: String,
-    hazeState: HazeState,
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit
 ) {
@@ -358,7 +354,6 @@ fun MoodWeatherPicker(
     var picked by remember { mutableStateOf(current.trim()) }
 
     GlassOverlay(
-        hazeState = hazeState,
         onDismiss = onDismiss,
         maxWidthFraction = 0.88f,
         corner = 22

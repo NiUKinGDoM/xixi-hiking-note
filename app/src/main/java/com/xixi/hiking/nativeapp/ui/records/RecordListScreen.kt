@@ -70,7 +70,6 @@ import com.xixi.hiking.nativeapp.ui.liquid.liquidGlassChip
 import com.xixi.hiking.nativeapp.ui.RegisterPageFab
 import com.xixi.hiking.nativeapp.ui.theme.AccentIndigo
 import com.xixi.hiking.nativeapp.ui.theme.LocalIsDark
-import dev.chrisbanes.haze.HazeState
 import com.xixi.hiking.nativeapp.ui.theme.Ink
 import com.xixi.hiking.nativeapp.ui.theme.DangerRed
 
@@ -100,7 +99,6 @@ private const val DEFAULT_PAGE_SIZE = 10
 fun RecordListScreen(
     records: List<RecordEntity>,
     photos: List<PhotoEntity>,
-    hazeState: HazeState,
     onOpen: (RecordEntity) -> Unit,
     onNew: () -> Unit,
     onDelete: (RecordEntity) -> Unit = {},
@@ -333,7 +331,6 @@ fun RecordListScreen(
         MountainBookView(
             records = records,
             photos = photos,
-            hazeState = hazeState,
             onOpenRecord = onOpen,
             modifier = Modifier.fillMaxSize(),
             // ★2026-11-03：山册是卡片网格，不套大面板；但顶部那块仍要跟列表视图同款底板
@@ -576,7 +573,6 @@ fun RecordListScreen(
 // 单条删除确认（对齐 Web 版 showConfirmDeleteModal）
 pendingDeleteRecord?.let { rec ->
     GlassConfirm(
-        hazeState = hazeState,
         title = "删除记录",
         message = "照片会一并删除，此操作无法撤销。",
         confirmText = "删除",
@@ -593,7 +589,6 @@ pendingDeleteRecord?.let { rec ->
 // 批量删除确认
 if (confirmBatchDelete) {
     GlassConfirm(
-        hazeState = hazeState,
         title = "批量删除",
         message = "确定删除选中的 ${selected.size} 条记录？照片将一并删除，此操作无法撤销。",
         confirmText = "删除",

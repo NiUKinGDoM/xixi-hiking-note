@@ -38,7 +38,6 @@ import com.xixi.hiking.nativeapp.ui.plans.PlansScreen
 import com.xixi.hiking.nativeapp.ui.records.RecordListScreen
 import com.xixi.hiking.nativeapp.ui.settings.SettingsScreen
 import com.xixi.hiking.nativeapp.ui.theme.HikingTheme
-import dev.chrisbanes.haze.HazeState
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -254,7 +253,14 @@ class UiSnapshotTest {
 
     private fun sampleRecords(): List<RecordEntity> {
         val iso = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", java.util.Locale.getDefault())
-        val now = System.currentTimeMillis()
+        // ★★2026-12-07 固定"现在"：原来用 System.currentTimeMillis()，
+        //   每条记录日期都是 now - n 天 ⇒ 基线里的日历高亮日随运行日期往前漂，
+        //   隔几天再跑必然"像素不同"，门禁自己红自己。
+        //   视觉基线要的是"布局有没有变"，不是"今天几号"，所以把时钟钉死。
+        val now = java.util.Calendar.getInstance().apply {
+            set(2026, java.util.Calendar.DECEMBER, 6, 12, 0, 0)
+            set(java.util.Calendar.MILLISECOND, 0)
+        }.timeInMillis
         fun d(n: Int) = iso.format(java.util.Date(now - n * 86_400_000L))
         // ★造 18 条，让列表长到能滚到底栏下面 —— 否则截图里底栏背后永远是空背景，
         //   「液态玻璃透不透」根本看不出来
@@ -300,7 +306,6 @@ class UiSnapshotTest {
                 RecordListScreen(
                     records = sampleRecords(),
                     photos = emptyList(),
-                    hazeState = HazeState(),
                     onOpen = {},
                     onNew = {}
                 )
@@ -317,7 +322,6 @@ class UiSnapshotTest {
                 PageBg {
                 OverviewScreen(
                     records = sampleRecords(),
-                    hazeState = HazeState(),
                     onOpenRecord = {},
                     onOpenMilestones = {}
                 )
@@ -373,7 +377,6 @@ class UiSnapshotTest {
                 PageBg {
                     OverviewScreen(
                         records = listOf(tm) + sampleRecords(),
-                        hazeState = HazeState(),
                         onOpenRecord = {},
                         onOpenMilestones = {}
                     )
@@ -393,7 +396,6 @@ class UiSnapshotTest {
                 PageBg(dark = true) {
                     OverviewScreen(
                         records = sampleRecords(),
-                        hazeState = HazeState(),
                         onOpenRecord = {},
                         onOpenMilestones = {}
                     )
@@ -411,7 +413,6 @@ class UiSnapshotTest {
                 PageBg {
                     OverviewScreen(
                         records = emptyList(),
-                        hazeState = HazeState(),
                         onOpenRecord = {},
                         onOpenMilestones = {}
                     )
@@ -430,7 +431,6 @@ class UiSnapshotTest {
                     com.xixi.hiking.nativeapp.ui.GlassDateTimePicker(
                         initial = "2026-11-02 08:30",
                         withTime = true,
-                        hazeState = HazeState(),
                         onDismiss = {},
                         onConfirm = {}
                     )
@@ -449,7 +449,6 @@ class UiSnapshotTest {
                     com.xixi.hiking.nativeapp.ui.MoodWeatherPicker(
                         isMood = true,
                         current = "开心",
-                        hazeState = HazeState(),
                         onDismiss = {},
                         onConfirm = {}
                     )
@@ -469,7 +468,6 @@ class UiSnapshotTest {
                         initial = null,
                         draftId = "d1",
                         photos = emptyList(),
-                        hazeState = HazeState(),
                         onDismiss = {},
                         onSave = {},
                         onAddPhotos = {},
@@ -488,7 +486,6 @@ class UiSnapshotTest {
                 PageBg {
                 PlansScreen(
                     plans = samplePlans(),
-                    hazeState = HazeState(),
                     onOpen = {},
                     onNew = {}
                 )
@@ -507,8 +504,7 @@ class UiSnapshotTest {
                     recordCount = 5,
                     planCount = 3,
                     onImported = {},
-                    onThemeChange = {},
-                    hazeState = HazeState()
+                    onThemeChange = {}
                 )
                 }
             }
@@ -524,7 +520,6 @@ class UiSnapshotTest {
                 RecordListScreen(
                     records = sampleRecords(),
                     photos = emptyList(),
-                    hazeState = HazeState(),
                     onOpen = {},
                     onNew = {}
                 )
@@ -545,7 +540,6 @@ class UiSnapshotTest {
                     com.xixi.hiking.nativeapp.ui.records.RecordDetailDialog(
                         record = r,
                         photos = emptyList(),
-                        hazeState = HazeState(),
                         onDismiss = {},
                         onEdit = {},
                         onDelete = {}
@@ -566,7 +560,6 @@ class UiSnapshotTest {
                         initial = r,
                         draftId = r.id,
                         photos = emptyList(),
-                        hazeState = HazeState(),
                         onDismiss = {},
                         onSave = {},
                         onAddPhotos = {},
@@ -585,7 +578,6 @@ class UiSnapshotTest {
                 PageBg {
                     com.xixi.hiking.nativeapp.ui.milestones.MilestoneListDialog(
                         records = sampleRecords(),
-                        hazeState = HazeState(),
                         onDismiss = {}
                     )
                 }
@@ -601,7 +593,6 @@ class UiSnapshotTest {
                 PageBg {
                     com.xixi.hiking.nativeapp.ui.overview.YearReviewDialog(
                         records = sampleRecords(),
-                        hazeState = HazeState(),
                         initialYear = 2026,
                         onDismiss = {}
                     )
@@ -619,7 +610,6 @@ class UiSnapshotTest {
                     com.xixi.hiking.nativeapp.ui.records.MountainBookView(
                         records = sampleRecords(),
                         photos = emptyList(),
-                        hazeState = HazeState(),
                         onOpenRecord = {},
                         // ★必须模拟 RecordListScreen 的调用方式：它传 padding(horizontal=14.dp)。
                         //   这里不传时双列宽度撑满屏幕、右列被切 —— 那是截图失真，不是布局 bug。
@@ -638,7 +628,6 @@ class UiSnapshotTest {
                 PageBg {
                     com.xixi.hiking.nativeapp.ui.plans.PlanDetailDialog(
                         initial = samplePlans().first(),
-                        hazeState = HazeState(),
                         onDismiss = {},
                         onSave = {},
                         onDelete = {},
@@ -673,7 +662,6 @@ class UiSnapshotTest {
                                 RecordListScreen(
                                     records = sampleRecords(),
                                     photos = emptyList(),
-                                    hazeState = HazeState(),
                                     onOpen = {},
                                     onNew = {}
                                 )
@@ -712,7 +700,6 @@ class UiSnapshotTest {
                                 RecordListScreen(
                                     records = sampleRecords(),
                                     photos = emptyList(),
-                                    hazeState = HazeState(),
                                     onOpen = {},
                                     onNew = {}
                                 )
@@ -751,7 +738,6 @@ class UiSnapshotTest {
                                 RecordListScreen(
                                     records = sampleRecords(),
                                     photos = emptyList(),
-                                    hazeState = HazeState(),
                                     onOpen = {},
                                     onNew = {}
                                 )
@@ -768,7 +754,6 @@ class UiSnapshotTest {
                         com.xixi.hiking.nativeapp.ui.records.RecordDetailDialog(
                             record = sampleRecords().first(),
                             photos = emptyList(),
-                            hazeState = HazeState(),
                             onDismiss = {},
                             onEdit = {},
                             onDelete = {}
@@ -788,7 +773,6 @@ class UiSnapshotTest {
                     com.xixi.hiking.nativeapp.ui.share.ShareCardDialog(
                         record = sampleRecords().first(),
                         photos = emptyList(),
-                        hazeState = HazeState(),
                         onDismiss = {}
                     )
                 }
@@ -804,7 +788,6 @@ class UiSnapshotTest {
                 PageBg {
                     PlansScreen(
                         plans = samplePlans(),
-                        hazeState = HazeState(),
                         onOpen = {},
                         onNew = {}
                     )
@@ -823,8 +806,7 @@ class UiSnapshotTest {
                         recordCount = 18,
                         planCount = 3,
                         onImported = {},
-                        onThemeChange = {},
-                        hazeState = HazeState()
+                        onThemeChange = {}
                     )
                 }
             }
@@ -852,7 +834,6 @@ class UiSnapshotTest {
             HikingTheme(darkTheme = false) {
                 PageBg {
                     com.xixi.hiking.nativeapp.ui.settings.LocalBackupsDialog(
-                        hazeState = HazeState(),
                         onDismiss = {},
                         onBackupNow = {},
                         onRestore = {}
@@ -869,7 +850,7 @@ class UiSnapshotTest {
             HikingTheme(darkTheme = false) {
                 PageBg {
                     com.xixi.hiking.nativeapp.ui.settings.PrivacyPolicyDialog(
-                        hazeState = HazeState(), onDismiss = {}
+                        onDismiss = {}
                     )
                 }
             }
@@ -883,7 +864,7 @@ class UiSnapshotTest {
             HikingTheme(darkTheme = false) {
                 PageBg {
                     com.xixi.hiking.nativeapp.ui.settings.ChangelogDialog(
-                        hazeState = HazeState(), onDismiss = {},
+                        onDismiss = {},
                         // ★固定假数据：真实 changelog 每发一版就多一条，
                         //   拿它截图会让基线每版都红（守卫一红就会被关掉）。
                         entries = listOf(
@@ -903,7 +884,7 @@ class UiSnapshotTest {
             HikingTheme(darkTheme = true) {
                 PageBg(dark = true) {
                     com.xixi.hiking.nativeapp.ui.settings.SupportDialog(
-                        hazeState = HazeState(), onDismiss = {}
+                        onDismiss = {}
                     )
                 }
             }
@@ -918,7 +899,7 @@ class UiSnapshotTest {
             HikingTheme(darkTheme = false) {
                 PageBg {
                     com.xixi.hiking.nativeapp.ui.settings.DisclaimerDialog(
-                        hazeState = HazeState(), onDismiss = {}
+                        onDismiss = {}
                     )
                 }
             }
@@ -932,7 +913,7 @@ class UiSnapshotTest {
             HikingTheme(darkTheme = false) {
                 PageBg {
                     com.xixi.hiking.nativeapp.ui.settings.SupportDialog(
-                        hazeState = HazeState(), onDismiss = {}
+                        onDismiss = {}
                     )
                 }
             }
@@ -950,7 +931,7 @@ class UiSnapshotTest {
             HikingTheme(darkTheme = false) {
                 PageBg {
                     com.xixi.hiking.nativeapp.ui.settings.PhotoUsageDialog(
-                        hazeState = HazeState(), onDismiss = {}
+                        onDismiss = {}
                     )
                 }
             }
@@ -970,8 +951,7 @@ class UiSnapshotTest {
                         recordCount = 18,
                         planCount = 3,
                         onImported = {},
-                        onThemeChange = {},
-                        hazeState = HazeState()
+                        onThemeChange = {}
                     )
                 }
             }
@@ -999,8 +979,7 @@ class UiSnapshotTest {
                         recordCount = 18,
                         planCount = 3,
                         onImported = {},
-                        onThemeChange = {},
-                        hazeState = HazeState()
+                        onThemeChange = {}
                     )
                 }
             }
@@ -1031,8 +1010,7 @@ class UiSnapshotTest {
                         recordCount = 18,
                         planCount = 3,
                         onImported = {},
-                        onThemeChange = {},
-                        hazeState = HazeState()
+                        onThemeChange = {}
                     )
                 }
             }
@@ -1056,7 +1034,6 @@ class UiSnapshotTest {
                 PageBg {
                     com.xixi.hiking.nativeapp.ui.settings.SyncConfigDialog(
                         initial = com.xixi.hiking.nativeapp.data.WebDavClient.Config(),
-                        hazeState = HazeState(),
                         onDismiss = {},
                         onSave = {},
                         onTest = {}
@@ -1074,7 +1051,6 @@ class UiSnapshotTest {
                 PageBg {
                     com.xixi.hiking.nativeapp.ui.plans.PlanDetailDialog(
                         initial = null,     // null = 新建态（编辑表单）
-                        hazeState = HazeState(),
                         onDismiss = {},
                         onSave = {},
                         onComplete = {}
@@ -1093,7 +1069,6 @@ class UiSnapshotTest {
                 PageBg {
                     com.xixi.hiking.nativeapp.ui.milestones.MilestoneListDialog(
                         records = emptyList(),
-                        hazeState = HazeState(),
                         onDismiss = {}
                     )
                 }
@@ -1137,7 +1112,6 @@ class UiSnapshotTest {
                                             }
                                         },
                                         photos = emptyList(),
-                                        hazeState = HazeState(),
                                         onOpen = {},
                                         onNew = {},
                                         topInset = com.xixi.hiking.nativeapp.ui.TopBarHeight
@@ -1241,7 +1215,6 @@ class UiSnapshotTest {
                 PageBg {
                     PlansScreen(
                         plans = samplePlans(),
-                        hazeState = HazeState(),
                         onOpen = {},
                         onNew = {}
                     )
@@ -1299,7 +1272,7 @@ class UiSnapshotTest {
         composeRule.setContent {
             HikingTheme(darkTheme = false) {
                 PageBg {
-                    OverviewScreen(records = emptyList(), hazeState = HazeState())
+                    OverviewScreen(records = emptyList())
                 }
             }
         }

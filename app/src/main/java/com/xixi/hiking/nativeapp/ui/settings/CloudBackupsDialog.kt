@@ -46,7 +46,6 @@ import com.xixi.hiking.nativeapp.ui.liquid.liquidGlassChip
 import com.xixi.hiking.nativeapp.ui.theme.Ink
 import com.xixi.hiking.nativeapp.ui.theme.LocalIsDark
 import com.xixi.hiking.nativeapp.ui.theme.Radii
-import dev.chrisbanes.haze.HazeState
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -66,7 +65,6 @@ import com.xixi.hiking.nativeapp.ui.theme.DangerRed
  */
 @Composable
 fun CloudBackupsDialog(
-    hazeState: HazeState,
     onDismiss: () -> Unit,
     /** 下载并恢复成功后回调（刷新数据） */
     onRestored: () -> Unit
@@ -97,7 +95,6 @@ fun CloudBackupsDialog(
     LaunchedEffect(tick) { reload() }
 
     GlassOverlay(
-        hazeState = hazeState,
         onDismiss = onDismiss,
         maxWidthFraction = 0.90f,
         corner = 24,
@@ -235,7 +232,6 @@ fun CloudBackupsDialog(
 
     confirmRestore?.let { f ->
         GlassConfirm(
-            hazeState = hazeState,
             title = "恢复这份备份？",
             // ★2026-12-03 修文案与实现不一致：
             //   原来写「同 id 取较新的那条，本机独有的保留」，但 importJson 用的是
@@ -269,7 +265,6 @@ fun CloudBackupsDialog(
 
     confirmDelete?.let { f ->
         GlassConfirm(
-            hazeState = hazeState,
             title = "删除这份云端备份？",
             message = "「${f.name}」会从网盘删除，本机数据不受影响。",
             confirmText = "删除",

@@ -13,7 +13,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.xixi.hiking.nativeapp.ui.settings.SettingsScreen
 import com.xixi.hiking.nativeapp.ui.theme.HikingTheme
-import dev.chrisbanes.haze.HazeState
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -44,8 +43,7 @@ class ClickSmokeTest {
                         recordCount = 1,
                         planCount = 1,
                         onImported = {},
-                        onThemeChange = {},
-                        hazeState = HazeState()
+                        onThemeChange = {}
                     )
                 }
             }

@@ -72,7 +72,6 @@ import com.xixi.hiking.nativeapp.ui.liquid.liquidGlassChip
 import com.xixi.hiking.nativeapp.ui.RegisterPageFab
 import com.xixi.hiking.nativeapp.ui.theme.AccentIndigo
 import com.xixi.hiking.nativeapp.ui.theme.LocalIsDark
-import dev.chrisbanes.haze.HazeState
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -96,7 +95,6 @@ private const val DEFAULT_PLAN_PAGE_SIZE = 10
 @Composable
 fun PlansScreen(
     plans: List<PlannedTripEntity>,
-    hazeState: HazeState,
     onOpen: (PlannedTripEntity) -> Unit,
     onNew: () -> Unit,
     onDeleteMany: (List<PlannedTripEntity>) -> Unit = {},
@@ -601,7 +599,6 @@ fun PlansScreen(
     // 单条删除确认（对齐 Web 版 showConfirmDeleteModal）
     pendingDeletePlan?.let { p ->
         GlassConfirm(
-            hazeState = hazeState,
             title = "删除计划",
             message = "删了就找不回来了。",
             confirmText = "删除",
@@ -617,7 +614,6 @@ fun PlansScreen(
 
     if (confirmBatch) {
         GlassConfirm(
-            hazeState = hazeState,
             title = "批量删除",
             message = "确定删除选中的 ${selected.size} 个计划？此操作无法撤销。",
             confirmText = "删除",

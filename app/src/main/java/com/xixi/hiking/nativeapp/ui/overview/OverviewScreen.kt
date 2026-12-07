@@ -53,13 +53,13 @@ import com.xixi.hiking.nativeapp.data.Prefs
 import com.xixi.hiking.nativeapp.data.RecordEntity
 import com.xixi.hiking.nativeapp.data.parseRecordDate
 import com.xixi.hiking.nativeapp.ui.theme.Radii
+import com.xixi.hiking.nativeapp.ui.appLocale
 import com.xixi.hiking.nativeapp.ui.glassPanel
 import com.xixi.hiking.nativeapp.ui.liquid.liquidGlassChip
 import com.xixi.hiking.nativeapp.ui.milestones.MilestoneEntryCard
 import com.xixi.hiking.nativeapp.ui.safeClickable
 import com.xixi.hiking.nativeapp.ui.theme.AccentIndigo
 import com.xixi.hiking.nativeapp.ui.theme.LocalIsDark
-import dev.chrisbanes.haze.HazeState
 import java.util.Calendar
 import com.xixi.hiking.nativeapp.ui.theme.Ink
 import androidx.compose.ui.draw.drawBehind
@@ -88,7 +88,6 @@ import com.xixi.hiking.nativeapp.ui.theme.DangerRed
 @Composable
 fun OverviewScreen(
     records: List<RecordEntity>,
-    hazeState: HazeState,
     onOpenRecord: (RecordEntity) -> Unit = {},
     onOpenMilestones: () -> Unit = {},
     plans: List<PlannedTripEntity> = emptyList(),
@@ -533,7 +532,7 @@ fun OverviewScreen(
             )
             MiniStat(
                 "平均难度",
-                if (count > 0) String.format(java.util.Locale.getDefault(), "%.1f", avgDiff) else "—",
+                if (count > 0) String.format(appLocale(), "%.1f", avgDiff) else "—",
                 // ★没有记录时不要拼出「—级」—— 远看像"一级"，误导成难度 1
                 if (count > 0) "级" else "",
                 MiniPurple,
@@ -552,7 +551,6 @@ fun OverviewScreen(
         // ── 徒步足迹 ──
         HeatmapCard(
             records = records,
-            hazeState = hazeState,
             onOpenRecord = onOpenRecord,
             onRequestPicker = { pickerReq = it },
             onRequestDay = { req ->
@@ -579,7 +577,6 @@ fun OverviewScreen(
     // ══ 年月选择弹窗（浮在整页中央）══
     pickerReq?.let { req ->
         GlassOverlay(
-            hazeState = hazeState,
             onDismiss = { pickerReq = null },
             maxWidthFraction = 0.86f,
             corner = 22
@@ -643,7 +640,6 @@ fun OverviewScreen(
     // ── 软错误详情（诊断卡的「查看」）──
     if (showSoft) {
         com.xixi.hiking.nativeapp.ui.GlassOverlay(
-            hazeState = hazeState,
             onDismiss = { showSoft = false }
         ) {
             Column(Modifier.fillMaxWidth()) {
@@ -682,7 +678,6 @@ fun OverviewScreen(
 
         YearReviewDialog(
             records = records,
-            hazeState = hazeState,
             // ★2026-11-05 默认看**今年**（用户要求）。
             //   原来传的是 y（最近一条记录的年份）—— 今年还没写记录时，
             //   一打开年度回顾就是"今年还没留下徒步足迹"，看着像数据丢了。
@@ -705,7 +700,6 @@ fun OverviewScreen(
             }
         }
         GlassOverlay(
-            hazeState = hazeState,
             onDismiss = { dayReq = null },
             maxWidthFraction = 0.88f,
             corner = 22,

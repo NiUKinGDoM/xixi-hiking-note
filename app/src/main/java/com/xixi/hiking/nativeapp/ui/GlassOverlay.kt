@@ -41,7 +41,6 @@ import com.xixi.hiking.nativeapp.ui.liquid.LocalContentBackdrop
 import com.xixi.hiking.nativeapp.ui.liquid.glassStatic
 import com.xixi.hiking.nativeapp.ui.liquid.liquidGlassSurface
 import com.xixi.hiking.nativeapp.ui.theme.LocalIsDark
-import dev.chrisbanes.haze.HazeState
 
 /**
  * ★★弹窗打开计数 —— 让**页面内容**在弹窗出现时做一次真模糊。
@@ -195,7 +194,6 @@ val LocalOverlayHost = androidx.compose.runtime.compositionLocalOf { OverlayHost
 
 @Composable
 fun GlassOverlay(
-    hazeState: HazeState,
     onDismiss: () -> Unit,
     maxWidthFraction: Float = 0.90f,
     corner: Int = 24,
@@ -212,7 +210,6 @@ fun GlassOverlay(
             // 这里给厚一点的膜 —— 灯箱背后是纯黑 + 照片，没有主窗口那层背景模糊，
             // 0.58 的白膜压在黑底上会变成半透明的灰块，字反而不清楚。
             GlassOverlayImpl(
-                hazeState = hazeState,
                 onDismiss = onDismiss,
                 maxWidthFraction = maxWidthFraction,
                 corner = corner,
@@ -249,7 +246,6 @@ fun GlassOverlay(
                 // 必须显式给尺寸：Popup 的父约束是无限制的，fillMaxSize 会塌成 0
                 Box(Modifier.width(wDp).height(hDp)) {
                     GlassOverlayImpl(
-                        hazeState = hazeState,
                         onDismiss = onDismiss,
                         maxWidthFraction = maxWidthFraction,
                         corner = corner,
@@ -270,7 +266,6 @@ fun GlassOverlay(
         return
     }
     GlassOverlayImpl(
-        hazeState = hazeState,
         onDismiss = onDismiss,
         maxWidthFraction = maxWidthFraction,
         corner = corner,
@@ -284,7 +279,6 @@ fun GlassOverlay(
 @Composable
 private fun GlassOverlayImpl(
     /** 已无渲染用途（玻璃自己采样），保留是为了不动全部调用点 */
-    @Suppress("UNUSED_PARAMETER") hazeState: HazeState,
     onDismiss: () -> Unit,
     /**
      * ★已失效（2026-11-03）：弹窗宽度全站统一为 min(92% 屏宽, 400dp)。

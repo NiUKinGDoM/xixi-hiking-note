@@ -4,7 +4,7 @@
 
 **Made by xixi 💛**
 
-> 💡 这个项目从 **2025 年 12 月 5 日** 的一次灵光开始。在那之前，它作为雏形已经迭代过**203版**；然后网页版（浏览器 / PWA 都能用）迭代了**316版**，后来用 Kotlin + Compose 重写了 Android 端 —— 也就是这个仓库，目前已迭代**156版**（vc156 / v1.1.3.1）。
+> 💡 这个项目从 **2025 年 12 月 5 日** 的一次灵光开始。在那之前，它作为雏形已经迭代过**203版**；然后网页版（浏览器 / PWA 都能用）迭代了**316版**，后来用 Kotlin + Compose 重写了 Android 端 —— 也就是这个仓库，目前已迭代**158版**（vc158 / v1.1.3.3）。
 > 两端共用同一套数据协议，备份可以互相导入。
 
 > 📌 当前版本以 [GitHub Releases](https://github.com/NiUKinGDoM/xixi-hiking-note/releases) 为准，每个版本都有完整的更新说明。
@@ -100,7 +100,8 @@
 
 - Kotlin + **Jetpack Compose**，不是 WebView 套壳
 - **Room** 本地数据库，从 v1 升到 v3 的两条迁移（1→2、2→3）全部覆盖（老用户升级不会清库）
-- 液态玻璃视觉：[Kyant0/backdrop](https://github.com/Kyant0/AndroidLiquidGlass)
+- 液态玻璃视觉：[Kyant0/backdrop](https://github.com/Kyant0/AndroidLiquidGlass) **2.0.2** —— 折射 / 色散 / 高光 / 内壁反光走库的效果链；按下扫光（`onDrawFront`）、边缘彩边、表面磨砂颗粒是自写 AGSL（见 `ui/liquid/GlassShaders.kt`），每条都带 try-catch + 一次性降级标记，编不过就退回静态玻璃，**绝不闪退**
+- 工具链：AGP 9.5.3 / Gradle 9.9.3 / Kotlin 2.4.21 / Compose 1.13.1（compileSdk 37.2）
 - 最低 Android 7.0（API 24），target 36
 - 包体约 6.5MB（其中中文字库占 6.7MB，**这是全站宋体正文字形的代价**，不是浪费）
 
@@ -209,8 +210,10 @@ python tools/map.py                        # 重新生成 docs/CODE-MAP.md
 | 153 | 152 | 1.1.2.9 |
 | 154 | 153 | 1.1.2.10 |
 | 155 | 154 | 1.1.3.0 |
-| 156 | 155 | **1.1.3.1** |
+| 156 | 155 | 1.1.3.1 |
 | 157 | 156 | 1.1.3.2 |
+| 158 | 157 | **1.1.3.3** |
+| 159 | 158 | 1.1.3.4 |
 
 ---
 

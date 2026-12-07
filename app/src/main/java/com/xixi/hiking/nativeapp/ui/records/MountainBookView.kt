@@ -71,7 +71,6 @@ import com.xixi.hiking.nativeapp.ui.overview.fmtDuration
 import com.xixi.hiking.nativeapp.ui.theme.AccentIndigo
 import com.xixi.hiking.nativeapp.ui.theme.Radii
 import com.xixi.hiking.nativeapp.ui.theme.LocalIsDark
-import dev.chrisbanes.haze.HazeState
 import java.util.Calendar
 import com.xixi.hiking.nativeapp.ui.theme.Ink
 
@@ -125,7 +124,6 @@ private data class MtnGroup(
 fun MountainBookView(
     records: List<RecordEntity>,
     photos: List<PhotoEntity>,
-    hazeState: HazeState,
     onOpenRecord: (RecordEntity) -> Unit = {},
     modifier: Modifier = Modifier,
     /**
@@ -320,7 +318,6 @@ fun MountainBookView(
         MtnMergeDialog(
             current = target,
             allGroups = groups,
-            hazeState = hazeState,
             onDismiss = { mergeFor = null },
             onConfirm = { picked, name ->
                 MtnMerge.link(ctx, picked, target.key, name)
@@ -613,7 +610,6 @@ private fun DrawerPill(text: String, tint: Color, onClick: () -> Unit) {
 private fun MtnMergeDialog(
     current: MtnGroup,
     allGroups: List<MtnGroup>,
-    hazeState: HazeState,
     onDismiss: () -> Unit,
     onConfirm: (picked: List<String>, name: String) -> Unit
 ) {
@@ -623,7 +619,6 @@ private fun MtnMergeDialog(
     val others = allGroups.filter { it.key != current.key && !it.isMergeTarget }
 
     GlassOverlay(
-        hazeState = hazeState,
         onDismiss = onDismiss,
         maxWidthFraction = 0.88f,
         corner = 22,

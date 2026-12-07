@@ -116,7 +116,6 @@ fun SettingsScreen(
     firstRecordAt: String? = null,
     onImported: () -> Unit,
     onThemeChange: (String) -> Unit,
-    hazeState: dev.chrisbanes.haze.HazeState,
     /** 顶栏是浮层，页面要给内容让出这么高 */
     topInset: androidx.compose.ui.unit.Dp = 0.dp,
     /** 从「迁移引导」跳过来时，进页面直接打开导入弹窗 */
@@ -439,7 +438,6 @@ fun SettingsScreen(
     if (showSync) {
         SyncConfigDialog(
             initial = dav,
-            hazeState = hazeState,
             onDismiss = { showSync = false },
             onSave = { c ->
                 com.xixi.hiking.nativeapp.data.WebDavClient.save(context, c)
@@ -463,7 +461,6 @@ fun SettingsScreen(
 
     if (showCloud) {
         CloudBackupsDialog(
-            hazeState = hazeState,
             onDismiss = { showCloud = false },
             onRestored = { refreshDav(); onImported() }
         )
@@ -471,7 +468,6 @@ fun SettingsScreen(
 
     if (showDataInfo) {
         com.xixi.hiking.nativeapp.ui.GlassConfirm(
-            hazeState = hazeState,
             title = "数据管理说明",
             message = "· 数据全部存在本机（Room 数据库 + 照片文件），不上传任何服务器。\n" +
                 "· 导出备份会生成一个 JSON 文件，可存到网盘或发给新手机再导入。\n" +
@@ -488,7 +484,6 @@ fun SettingsScreen(
     // ══ 导出备份（★★2026-11-04 对齐 Web showExportModal）══
     if (showExport) {
         com.xixi.hiking.nativeapp.ui.GlassOverlay(
-            hazeState = hazeState,
             onDismiss = { showExport = false },
             maxWidthFraction = 0.92f,
             corner = 20,
@@ -578,7 +573,6 @@ fun SettingsScreen(
     // ══ 导入（★★2026-11-04 对齐 Web showImportModal）══
     if (showImport) {
         com.xixi.hiking.nativeapp.ui.GlassOverlay(
-            hazeState = hazeState,
             onDismiss = { showImport = false },
             maxWidthFraction = 0.92f,
             corner = 20,
@@ -626,7 +620,6 @@ fun SettingsScreen(
     // ══ 每页条数（5 / 10 / 15 / 20 / 30 / 50）══
     if (showPageSize) {
         com.xixi.hiking.nativeapp.ui.GlassOverlay(
-            hazeState = hazeState,
             onDismiss = { showPageSize = false },
             maxWidthFraction = 0.90f,
             corner = 20,
@@ -698,20 +691,19 @@ fun SettingsScreen(
     }
 
     if (showPhotoUsage) {
-        PhotoUsageDialog(hazeState) {
+        PhotoUsageDialog() {
             showPhotoUsage = false
             photoUsageTick++      // 清完缓存回来，这一行的数字要跟着变
         }
     }
     // ★2026-11-12 改成命名参数：ChangelogDialog 后面多了个 entries（默认值），
     //   尾随 lambda 会把 onDismiss 对到错的参数位置上
-    if (showChangelog) ChangelogDialog(hazeState, onDismiss = { showChangelog = false })
-    if (showPrivacy) PrivacyPolicyDialog(hazeState) { showPrivacy = false }
-    if (showDisclaimer) DisclaimerDialog(hazeState) { showDisclaimer = false }
-    if (showSupport) SupportDialog(hazeState) { showSupport = false }
+    if (showChangelog) ChangelogDialog(onDismiss = { showChangelog = false })
+    if (showPrivacy) PrivacyPolicyDialog() { showPrivacy = false }
+    if (showDisclaimer) DisclaimerDialog() { showDisclaimer = false }
+    if (showSupport) SupportDialog() { showSupport = false }
     updateRelease?.let { r ->
         UpdateAvailableDialog(
-            hazeState = hazeState,
             release = r,
             // ★2026-11-09 不再跳浏览器：应用内下载 → 校验签名 → 拉起系统安装器。
             //   ★故意**不关弹窗**：进度和失败原因就地显示，关掉就什么也看不到了。
@@ -742,7 +734,6 @@ fun SettingsScreen(
                 "结果：" + (if (lastOk) "成功" else "失败")
         }
         com.xixi.hiking.nativeapp.ui.GlassConfirm(
-            hazeState = hazeState,
             title = "同步状态",
             message = body,
             singleButton = true,
@@ -764,7 +755,6 @@ fun SettingsScreen(
     // ★抹掉所有足迹：第一次确认
     if (wipeStep == 1) {
         com.xixi.hiking.nativeapp.ui.GlassConfirm(
-            hazeState = hazeState,
             title = "抹掉所有足迹？",
             message = "将删除 $recordCount 条记录、$planCount 个计划和全部照片，不可恢复。\n\n建议先点「导出备份」留一份。",
             confirmText = "继续",
@@ -776,7 +766,6 @@ fun SettingsScreen(
     // ★最后确认
     if (wipeStep == 2) {
         com.xixi.hiking.nativeapp.ui.GlassConfirm(
-            hazeState = hazeState,
             title = "最后确认",
             message = "这一步会永久删除全部徒步数据与照片，并解除网盘绑定；云端备份文件不受影响。",
             confirmText = "彻底抹掉",

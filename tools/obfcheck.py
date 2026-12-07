@@ -78,10 +78,22 @@ def check_resources(problems):
     text = io.open(RES_TXT, encoding="utf-8").read()
     print("── 关键资源 ──")
     for kind, name, why in REQUIRED_RES:
-        # resources.txt 里的格式：@com.xixi.hiking.nativeapp:drawable/share_bg : reachable=true
-        pat = re.compile(r"@[^:\s]+:%s/%s\s*:\s*reachable=(\w+)" % (kind, re.escape(name)))
-        m = pat.search(text)
-        if m and m.group(1) == "true":
+        # ★★2026-12-07：AGP 9 / R8 改了 resources.txt 的格式，两种都要认，否则全是误报
+        #   AGP 8（旧）：@com.xixi.hiking.nativeapp:drawable/share_bg : reachable=true
+        #   AGP 9（新）：drawable:share_bg:2130968596 reachable from from dex
+        #                被删的会写成 ... unreachable
+        pat_old = re.compile(r"@[^:\s]+:%s/%s\s*:\s*reachable=(\w+)" % (kind, re.escape(name)))
+        pat_new = re.compile(r"^\s*%s:%s:\d+\b(.*)$" % (kind, re.escape(name)), re.M)
+        ok = False
+        m = pat_old.search(text)
+        if m:
+            ok = (m.group(1) == "true")
+        else:
+            m2 = pat_new.search(text)
+            if m2:
+                tail = m2.group(1)
+                ok = ("reachable" in tail) and ("unreachable" not in tail)
+        if ok:
             print(f"  {OK} {kind}/{name}  —— {why}")
         else:
             print(f"  {BAD} {kind}/{name}  —— {why}")

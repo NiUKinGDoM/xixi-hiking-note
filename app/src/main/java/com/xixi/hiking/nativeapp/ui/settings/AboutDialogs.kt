@@ -76,7 +76,6 @@ import com.xixi.hiking.nativeapp.ui.GlassOverlay
 import com.xixi.hiking.nativeapp.ui.theme.Ink
 import com.xixi.hiking.nativeapp.ui.theme.LocalIsDark
 import com.xixi.hiking.nativeapp.ui.theme.Radii
-import dev.chrisbanes.haze.HazeState
 import com.xixi.hiking.nativeapp.ui.theme.DangerRed
 
 /**
@@ -165,7 +164,6 @@ fun LegalClauseCard(
 
 @Composable
 private fun DocDialog(
-    hazeState: HazeState,
     title: String,
     icon: ImageVector,
     onDismiss: () -> Unit,
@@ -174,7 +172,6 @@ private fun DocDialog(
 ) {
     val isDark = LocalIsDark.current
     GlassOverlay(
-        hazeState = hazeState,
         onDismiss = onDismiss,
         maxWidthFraction = 0.92f,
         corner = 20,
@@ -211,7 +208,7 @@ private fun DocDialog(
 // ═══════════════════════════════════════════════════════════════
 
 @Composable
-fun PrivacyPolicyDialog(hazeState: HazeState, onDismiss: () -> Unit) {
+fun PrivacyPolicyDialog(onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     // Web：已同意过就在最底部补一行「你已于 X 同意本政策（条款版本 Y）」
     val agreedVersion = remember {
@@ -221,7 +218,7 @@ fun PrivacyPolicyDialog(hazeState: HazeState, onDismiss: () -> Unit) {
         runCatching { Prefs.getString(ctx, Prefs.KEY_LEGAL_AGREED_AT, "") }.getOrDefault("")
     }
 
-    DocDialog(hazeState, "隐私政策", Icons.Filled.Security, onDismiss, maxHeightFraction = 0.86f) {
+    DocDialog("隐私政策", Icons.Filled.Security, onDismiss, maxHeightFraction = 0.86f) {
         Clause(
             Icons.Filled.Info, "适用范围与生效",
             // ★2026-11-07 用户：「更新一下免责声明和隐私政策，匹配我现在这个版本，
@@ -335,8 +332,8 @@ fun PrivacyPolicyDialog(hazeState: HazeState, onDismiss: () -> Unit) {
 // ═══════════════════════════════════════════════════════════════
 
 @Composable
-fun DisclaimerDialog(hazeState: HazeState, onDismiss: () -> Unit) {
-    DocDialog(hazeState, "免责声明", Icons.Filled.Hiking, onDismiss, maxHeightFraction = 0.86f) {
+fun DisclaimerDialog(onDismiss: () -> Unit) {
+    DocDialog("免责声明", Icons.Filled.Hiking, onDismiss, maxHeightFraction = 0.86f) {
         Clause(
             Icons.Filled.Hiking, "一、服务性质：记录工具，不是领队",
             "本应用是一款个人徒步记录工具，用于记录行程、心情与照片。它不提供路线规划、导航、定位救援、天气预警、" +
@@ -424,7 +421,6 @@ fun DisclaimerDialog(hazeState: HazeState, onDismiss: () -> Unit) {
  */
 @Composable
 fun ChangelogDialog(
-    hazeState: HazeState,
     onDismiss: () -> Unit,
     /**
      * ★2026-11-12 允许注入内容（默认就是内置日志）。
@@ -440,7 +436,6 @@ fun ChangelogDialog(
     // 默认展开最新一版；其余折叠
     var expanded by remember { mutableStateOf(setOf(0)) }
     GlassOverlay(
-        hazeState = hazeState,
         onDismiss = onDismiss,
         maxWidthFraction = 0.94f,
         corner = 24,
@@ -647,13 +642,12 @@ private fun parseChangelogBody(body: String): List<ChangelogLine> =
 // ═══════════════════════════════════════════════════════════════
 
 @Composable
-fun SupportDialog(hazeState: HazeState, onDismiss: () -> Unit) {
+fun SupportDialog(onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     var step by remember { mutableStateOf(0) }        // 0 = 选渠道，1 = 微信码，2 = 支付宝码
     var toast by remember { mutableStateOf<String?>(null) }
 
     GlassOverlay(
-        hazeState = hazeState,
         onDismiss = onDismiss,
         maxWidthFraction = 0.88f,
         corner = 20,
@@ -779,7 +773,6 @@ private fun PayButton(
 
 @Composable
 fun UpdateAvailableDialog(
-    hazeState: HazeState,
     release: Updater.Release,
     /** 开始下载（下载、校验、拉安装器都在 ApkDownloader 里串好了） */
     onStart: () -> Unit,
@@ -791,7 +784,7 @@ fun UpdateAvailableDialog(
     val st by com.xixi.hiking.nativeapp.data.ApkDownloader.state.collectAsState()
     val ctx = androidx.compose.ui.platform.LocalContext.current
 
-    GlassOverlay(hazeState = hazeState, onDismiss = onDismiss, maxWidthFraction = 0.92f, corner = 20) {
+    GlassOverlay(onDismiss = onDismiss, maxWidthFraction = 0.92f, corner = 20) {
         Column(Modifier.fillMaxWidth()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.NewReleases, null, tint = Ink, modifier = Modifier.size(17.dp))

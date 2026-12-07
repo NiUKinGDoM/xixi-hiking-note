@@ -44,7 +44,6 @@ import com.xixi.hiking.nativeapp.ui.theme.Radii
 import com.xixi.hiking.nativeapp.ui.photos.PhotoPickerGrid
 import com.xixi.hiking.nativeapp.ui.photos.PhotoLightbox
 import com.xixi.hiking.nativeapp.ui.theme.AccentIndigo
-import dev.chrisbanes.haze.HazeState
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -93,7 +92,6 @@ fun RecordEditDialog(
     /** 新建时的稳定草稿 id（由调用方持有）—— 照片、骨架记录、保存都用它 */
     draftId: String,
     photos: List<PhotoEntity>,
-    hazeState: HazeState,
     onDismiss: () -> Unit,
     onSave: (RecordEntity) -> Unit,
     onAddPhotos: (List<android.net.Uri>) -> Unit,
@@ -168,7 +166,7 @@ fun RecordEditDialog(
 
     GlassOverlay(
         bottomClose = false,
-        hazeState = hazeState, onDismiss = onDismiss,
+        onDismiss = onDismiss,
         maxWidthFraction = 0.92f, corner = 26
     ) {
         Column(
@@ -413,7 +411,6 @@ fun RecordEditDialog(
         GlassDateTimePicker(
             initial = createdAt,
             withTime = true,
-            hazeState = hazeState,
             onDismiss = { showDatePicker = false },
             onConfirm = { iso ->
                 createdAt = iso.replace('T', ' ').take(16)
@@ -425,7 +422,6 @@ fun RecordEditDialog(
         MoodWeatherPicker(
             isMood = true,
             current = mood,
-            hazeState = hazeState,
             onDismiss = { showMoodPicker = false },
             onConfirm = { mood = it; showMoodPicker = false }
         )
@@ -434,7 +430,6 @@ fun RecordEditDialog(
         MoodWeatherPicker(
             isMood = false,
             current = weather,
-            hazeState = hazeState,
             onDismiss = { showWeatherPicker = false },
             onConfirm = { weather = it; showWeatherPicker = false }
         )
@@ -453,7 +448,6 @@ fun RecordEditDialog(
                 )
             },
             onDelete = onRemovePhoto,
-            hazeState = hazeState,
             title = name.ifBlank { if (isNew) "新记录" else "照片" }
         )
     }

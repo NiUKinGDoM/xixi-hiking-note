@@ -39,14 +39,12 @@ import com.xixi.hiking.nativeapp.data.WebDavClient
 import com.xixi.hiking.nativeapp.ui.GlassButton
 import com.xixi.hiking.nativeapp.ui.GlassOverlay
 import com.xixi.hiking.nativeapp.ui.GlassTextField
-import dev.chrisbanes.haze.HazeState
 import com.xixi.hiking.nativeapp.ui.theme.Ink
 
 /** WebDAV 配置（全自绘控件） */
 @Composable
 fun SyncConfigDialog(
     initial: WebDavClient.Config,
-    hazeState: HazeState,
     onDismiss: () -> Unit,
     onSave: (WebDavClient.Config) -> Unit,
     onTest: (WebDavClient.Config) -> Unit
@@ -65,7 +63,7 @@ fun SyncConfigDialog(
 
     GlassOverlay(
         bottomClose = false,
-        hazeState = hazeState, onDismiss = onDismiss,
+        onDismiss = onDismiss,
         maxWidthFraction = 0.88f, corner = 24
     ) {
         Column(Modifier.fillMaxWidth()) {

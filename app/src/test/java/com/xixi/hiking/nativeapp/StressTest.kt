@@ -13,7 +13,6 @@ import com.xixi.hiking.nativeapp.ui.GlassDateTimePicker
 import com.xixi.hiking.nativeapp.ui.MoodWeatherPicker
 import com.xixi.hiking.nativeapp.ui.records.RecordEditDialog
 import com.xixi.hiking.nativeapp.ui.theme.HikingTheme
-import dev.chrisbanes.haze.HazeState
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -49,7 +48,6 @@ class StressTest {
                         initial = null,
                         draftId = "stress-1",
                         photos = emptyList(),
-                        hazeState = HazeState(),
                         onDismiss = {},
                         onSave = {},
                         onAddPhotos = {},
@@ -75,7 +73,6 @@ class StressTest {
                     GlassDateTimePicker(
                         initial = "2026-11-02 08:30",
                         withTime = true,
-                        hazeState = HazeState(),
                         onDismiss = {},
                         onConfirm = {}
                     )
@@ -99,7 +96,6 @@ class StressTest {
                     MoodWeatherPicker(
                         isMood = true,
                         current = "开心",
-                        hazeState = HazeState(),
                         onDismiss = {},
                         onConfirm = {}
                     )
@@ -124,7 +120,6 @@ class StressTest {
                 GlassDateTimePicker(
                     initial = "2026-11-02 08:30",
                     withTime = false,
-                    hazeState = HazeState(),
                     onDismiss = {},
                     onConfirm = {}
                 )
@@ -167,7 +162,7 @@ class StressTest {
             HikingTheme(darkTheme = false) {
                 if (show) {
                     com.xixi.hiking.nativeapp.ui.GlassOverlay(
-                        hazeState = HazeState(), onDismiss = {}
+                        onDismiss = {}
                     ) {
                         androidx.compose.material3.Text("压力测试")
                     }
@@ -200,12 +195,12 @@ class StressTest {
             HikingTheme(darkTheme = false) {
                 if (a) {
                     com.xixi.hiking.nativeapp.ui.GlassOverlay(
-                        hazeState = HazeState(), onDismiss = {}
+                        onDismiss = {}
                     ) { androidx.compose.material3.Text("A") }
                 }
                 if (b) {
                     com.xixi.hiking.nativeapp.ui.GlassOverlay(
-                        hazeState = HazeState(), onDismiss = {}
+                        onDismiss = {}
                     ) { androidx.compose.material3.Text("B") }
                 }
             }
@@ -247,7 +242,6 @@ class StressTest {
                 RecordListScreen(
                     records = list,
                     photos = emptyList(),
-                    hazeState = HazeState(),
                     onOpen = {},
                     onNew = {}
                 )
@@ -269,7 +263,6 @@ class StressTest {
                 RecordListScreen(
                     records = list,
                     photos = emptyList(),
-                    hazeState = HazeState(),
                     onOpen = {},
                     onNew = {}
                 )
@@ -286,7 +279,6 @@ class StressTest {
                 RecordListScreen(
                     records = emptyList(),
                     photos = emptyList(),
-                    hazeState = HazeState(),
                     onOpen = {},
                     onNew = {}
                 )
@@ -303,7 +295,7 @@ class StressTest {
             HikingTheme(darkTheme = false) {
                 if (show) {
                     com.xixi.hiking.nativeapp.ui.settings.PhotoUsageDialog(
-                        hazeState = HazeState(), onDismiss = {}
+                        onDismiss = {}
                     )
                 }
             }
@@ -324,7 +316,7 @@ class StressTest {
             HikingTheme(darkTheme = false) {
                 if (show) {
                     com.xixi.hiking.nativeapp.ui.settings.ChangelogDialog(
-                        hazeState = HazeState(), onDismiss = {}
+                        onDismiss = {}
                     )
                 }
             }
@@ -345,7 +337,7 @@ class StressTest {
             HikingTheme(darkTheme = false) {
                 if (show) {
                     com.xixi.hiking.nativeapp.ui.settings.PrivacyPolicyDialog(
-                        hazeState = HazeState(), onDismiss = {}
+                        onDismiss = {}
                     )
                 }
             }
@@ -366,7 +358,7 @@ class StressTest {
             HikingTheme(darkTheme = false) {
                 if (show) {
                     com.xixi.hiking.nativeapp.ui.settings.DisclaimerDialog(
-                        hazeState = HazeState(), onDismiss = {}
+                        onDismiss = {}
                     )
                 }
             }
@@ -387,7 +379,7 @@ class StressTest {
             HikingTheme(darkTheme = false) {
                 if (show) {
                     com.xixi.hiking.nativeapp.ui.settings.SupportDialog(
-                        hazeState = HazeState(), onDismiss = {}
+                        onDismiss = {}
                     )
                 }
             }
@@ -411,7 +403,6 @@ class StressTest {
                     com.xixi.hiking.nativeapp.ui.share.ShareCardDialog(
                         record = record,
                         photos = emptyList(),
-                        hazeState = HazeState(),
                         onDismiss = {}
                     )
                 }
@@ -433,7 +424,7 @@ class StressTest {
             HikingTheme(darkTheme = true) {
                 if (show) {
                     com.xixi.hiking.nativeapp.ui.settings.PhotoUsageDialog(
-                        hazeState = HazeState(), onDismiss = {}
+                        onDismiss = {}
                     )
                 }
             }
@@ -463,7 +454,6 @@ class StressTest {
                 RecordListScreen(
                     records = list,
                     photos = emptyList(),
-                    hazeState = HazeState(),
                     onOpen = {},
                     onNew = {}
                 )

@@ -55,7 +55,6 @@ import com.xixi.hiking.nativeapp.ui.AppTab
 import com.xixi.hiking.nativeapp.ui.GlassBottomBar
 import com.xixi.hiking.nativeapp.ui.TopBarHeight
 import com.xixi.hiking.nativeapp.ui.TopGlassBar
-import com.xixi.hiking.nativeapp.ui.glassSource
 import com.xixi.hiking.nativeapp.ui.records.RecordDetailDialog
 import com.xixi.hiking.nativeapp.ui.records.RecordEditDialog
 import com.xixi.hiking.nativeapp.ui.overview.OverviewScreen
@@ -65,7 +64,6 @@ import com.xixi.hiking.nativeapp.ui.records.RecordListScreen
 import com.xixi.hiking.nativeapp.ui.settings.AppDatabaseRef
 import com.xixi.hiking.nativeapp.ui.settings.SettingsScreen
 import com.xixi.hiking.nativeapp.ui.theme.HikingTheme
-import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -138,10 +136,10 @@ class MainActivity : ComponentActivity() {
                     )
                     when (legalDoc) {
                         "privacy" -> com.xixi.hiking.nativeapp.ui.settings.PrivacyPolicyDialog(
-                            hazeState = remember { HazeState() }, onDismiss = { legalDoc = null }
+                            onDismiss = { legalDoc = null }
                         )
                         "disclaimer" -> com.xixi.hiking.nativeapp.ui.settings.DisclaimerDialog(
-                            hazeState = remember { HazeState() }, onDismiss = { legalDoc = null }
+                            onDismiss = { legalDoc = null }
                         )
                     }
                     return@HikingTheme
@@ -261,7 +259,6 @@ private fun AppRoot(
     onThemeChange: (String) -> Unit
 ) {
     val context = LocalContext.current
-    val hazeState = remember { HazeState() }
     // ★★2026-12-04 页面级悬浮添加钮的登记位（计划页 / 记录页共用）。
     //   页面通过 RegisterPageFab 登记，底栏读取它渲染按钮本体（位置照待办 app）。
     val pageFab = remember { com.xixi.hiking.nativeapp.ui.PageFabState() }
@@ -654,7 +651,6 @@ private fun AppRoot(
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .glassSource(hazeState)
                         .statusBarsPadding()
                 ) {
                     // ★★标题栏不再占内容的流（2026-11-02）：
@@ -774,7 +770,6 @@ private fun AppRoot(
                 when (pageTab) {
                     AppTab.OVERVIEW -> OverviewScreen(
                         records = records,
-                        hazeState = hazeState,
                         onOpenRecord = { selected = it },
                         onOpenMilestones = { showMilestones = true },
                         plans = plans,
@@ -788,7 +783,6 @@ private fun AppRoot(
                     AppTab.RECORDS -> RecordListScreen(
                         records = records,
                         photos = allPhotos,
-                        hazeState = hazeState,
                         onOpen = { selected = it },
                         topInset = pageTopInset,
                         onNew = { editRecord = null; editDraftId = "r" + System.currentTimeMillis(); pendingNewId = ""; showEdit = true },
@@ -815,7 +809,6 @@ private fun AppRoot(
                     )
                     AppTab.PLANS -> PlansScreen(
                         plans = plans,
-                        hazeState = hazeState,
                         topInset = pageTopInset,
                         onOpen = { planTarget = it; planEdit = false; showPlan = true },
                         onNew = { planTarget = null; planEdit = false; showPlan = true },
@@ -833,7 +826,6 @@ private fun AppRoot(
                         //   只刷 refreshTick 的话记录列表更新了、照片还是旧的（看着像"照片没导进来"）
                         onImported = { refreshTick++; photoTick++ },
                         onThemeChange = onThemeChange,
-                        hazeState = hazeState,
                         topInset = pageTopInset,
                         autoOpenImport = autoOpenImport,
                         onAutoOpenConsumed = { autoOpenImport = false }
@@ -878,7 +870,6 @@ private fun AppRoot(
         // ★★2026-11-09 启动自动检查发现的新版本（见上方 LaunchedEffect）
         autoUpdateRelease?.let { r ->
             com.xixi.hiking.nativeapp.ui.settings.UpdateAvailableDialog(
-                hazeState = hazeState,
                 release = r,
                 onStart = {
                     com.xixi.hiking.nativeapp.data.ApkDownloader.start(context, r)
@@ -943,7 +934,6 @@ private fun AppRoot(
     // ★2026-11-05 安装包校验提示（软提示，不影响使用）
     if (showTamperWarn) {
         com.xixi.hiking.nativeapp.ui.GlassOverlay(
-            hazeState = hazeState,
             onDismiss = { showTamperWarn = false },
             bottomClose = false
         ) {
@@ -971,7 +961,6 @@ private fun AppRoot(
     // ★2026-11-05 首启迁移引导（只弹一次，见上面的 LaunchedEffect）
     if (showMigrateAsk) {
         com.xixi.hiking.nativeapp.ui.GlassOverlay(
-            hazeState = hazeState,
             onDismiss = { showMigrateAsk = false },
             bottomClose = false
         ) {
@@ -1015,7 +1004,6 @@ private fun AppRoot(
     // 上次崩溃详情
     if (showCrashDetail && lastCrash != null) {
         com.xixi.hiking.nativeapp.ui.GlassOverlay(
-            hazeState = hazeState,
             onDismiss = { showCrashDetail = false },
             maxWidthFraction = 0.92f,
             corner = 20,
@@ -1077,7 +1065,6 @@ private fun AppRoot(
     if (showMilestones) {
         com.xixi.hiking.nativeapp.ui.milestones.MilestoneListDialog(
             records = records,
-            hazeState = hazeState,
             onDismiss = { showMilestones = false }
         )
     }
@@ -1086,7 +1073,6 @@ private fun AppRoot(
     if (showTitleEdit) {
         var draft by remember { mutableStateOf(appTitle) }
         com.xixi.hiking.nativeapp.ui.GlassOverlay(
-            hazeState = hazeState,
             onDismiss = { showTitleEdit = false },
             bottomClose = false,
             maxWidthFraction = 0.88f,
@@ -1191,7 +1177,6 @@ private fun AppRoot(
         RecordDetailDialog(
             record = r,
             photos = photos,
-            hazeState = hazeState,
             // ★2026-11-10 同一座山的其它记录（名称去空格、忽略大小写比对）
             sameName = records.filter {
                 it.id != r.id && it.name.trim().equals(r.name.trim(), ignoreCase = true)
@@ -1246,7 +1231,6 @@ private fun AppRoot(
     if (showPlan) {
         PlanDetailDialog(
             initial = planTarget,
-            hazeState = hazeState,
             startInEdit = planEdit,
             onDismiss = { showPlan = false; planEdit = false },
             onSave = { p ->
@@ -1280,7 +1264,6 @@ private fun AppRoot(
         val label = names.take(3).joinToString("、") +
             if (names.size > 3) " 等 ${names.size} 个" else ""
         com.xixi.hiking.nativeapp.ui.GlassConfirm(
-            hazeState = hazeState,
             title = "有 ${names.size} 个计划过期了",
             message = "到日子没去的：$label。\n去计划页改个日期或删掉吧。",
             confirmText = "去处理",
@@ -1294,7 +1277,6 @@ private fun AppRoot(
     planCompleteTarget?.let { t ->
         com.xixi.hiking.nativeapp.ui.plans.PlanDueDialog(
             planName = t.name,
-            hazeState = hazeState,
             onDismiss = { planCompleteTarget = null },
             onComplete = {
                 planCompleteTarget = null
@@ -1312,7 +1294,6 @@ private fun AppRoot(
     // ★计划走完的庆祝卡 —— 必须先「关计划弹窗」再「开这张」，绝不允许两层弹窗叠着
     if (doneRecordId != null) {
         com.xixi.hiking.nativeapp.ui.GlassConfirm(
-            hazeState = hazeState,
             title = "走完了 🎉",
             message = "「${donePlanName ?: "这趟"}」已经转成记录。里程、心情、照片要不要现在补上？",
             confirmText = "去补全",
@@ -1345,7 +1326,6 @@ private fun AppRoot(
             initial = editRecord,
             draftId = editDraftId,
             photos = editPhotos,
-            hazeState = hazeState,
             // ★2026-11-10 历史山名：按出现次数排（常去的排在前面），点一下就能填入
             knownNames = remember(records) {
                 records

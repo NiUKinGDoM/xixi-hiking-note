@@ -48,7 +48,7 @@ DESKTOP = os.path.join(os.path.expanduser("~"), "Desktop")
 #   Windows 必须执行同目录的 gradle.bat，所以这里按平台补扩展名
 #   （也兼容别人把 GRADLE_BIN 指到别处的情况）。
 def _resolve_gradle() -> str:
-    default = "C:/Users/NIU-XC/Desktop/buddy/2026-08-07-13-58-04/gradle-8.11.1/bin/gradle"
+    default = "C:/Users/NIU-XC/Desktop/buddy/2026-08-07-13-58-04/gradle-9.9.3/bin/gradle"
     path = os.environ.get("GRADLE_BIN", default)
     if os.name == "nt":
         if os.path.isfile(path + ".bat"):

@@ -15,7 +15,6 @@ import androidx.compose.runtime.mutableStateOf
 import com.xixi.hiking.nativeapp.ui.GlassConfirm
 import com.xixi.hiking.nativeapp.ui.GlassOverlay
 import com.xixi.hiking.nativeapp.ui.theme.HikingTheme
-import dev.chrisbanes.haze.HazeState
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -54,11 +53,10 @@ class NestedOverlayTest {
             HikingTheme(darkTheme = false) {
                 Box(Modifier.fillMaxSize()) {
                     if (outer.value) {
-                        GlassOverlay(hazeState = HazeState(), onDismiss = { outer.value = false }) {
+                        GlassOverlay(onDismiss = { outer.value = false }) {
                             Text("外层内容", modifier = Modifier.testTag("outer"))
                             if (inner.value) {
                                 GlassOverlay(
-                                    hazeState = HazeState(),
                                     onDismiss = { inner.value = false }
                                 ) {
                                     Text("内层内容", modifier = Modifier.testTag("inner"))
@@ -84,11 +82,10 @@ class NestedOverlayTest {
             HikingTheme(darkTheme = false) {
                 Box(Modifier.fillMaxSize()) {
                     if (outer.value) {
-                        GlassOverlay(hazeState = HazeState(), onDismiss = { outer.value = false }) {
+                        GlassOverlay(onDismiss = { outer.value = false }) {
                             Text("外层内容", modifier = Modifier.testTag("outer"))
                             if (inner.value) {
                                 GlassConfirm(
-                                    hazeState = HazeState(),
                                     title = "删除这张照片？",
                                     message = "无法恢复",
                                     confirmText = "删除",

@@ -52,7 +52,6 @@ import com.xixi.hiking.nativeapp.ui.photos.PhotoLightbox
 import com.xixi.hiking.nativeapp.ui.photos.PhotoStrip
 import com.xixi.hiking.nativeapp.ui.theme.AccentIndigo
 import com.xixi.hiking.nativeapp.ui.theme.LocalIsDark
-import dev.chrisbanes.haze.HazeState
 import com.xixi.hiking.nativeapp.ui.theme.Ink
 
 /**
@@ -68,7 +67,6 @@ import com.xixi.hiking.nativeapp.ui.theme.Ink
 fun RecordDetailDialog(
     record: RecordEntity,
     photos: List<PhotoEntity>,
-    hazeState: HazeState,
     onDismiss: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
@@ -89,7 +87,6 @@ fun RecordDetailDialog(
 
     GlassOverlay(
         bottomClose = false,
-        hazeState = hazeState,
         onDismiss = onDismiss,
         maxWidthFraction = 0.88f,
         corner = 26
@@ -319,8 +316,7 @@ fun RecordDetailDialog(
 
     if (showShare) {
         com.xixi.hiking.nativeapp.ui.share.ShareCardDialog(
-            record = record, photos = photos, hazeState = hazeState,
-            onDismiss = { showShare = false }
+            record = record, photos = photos, onDismiss = { showShare = false }
         )
     }
 
@@ -329,7 +325,6 @@ fun RecordDetailDialog(
             photos = photos,
             startIndex = at,
             onDismiss = { lightboxAt = null },
-            hazeState = hazeState,
             title = record.name
             // ★2026-11-04 对齐 Web 的【预览态】：记录详情里看照片只有「保存」，**没有删除**。
             //   Web 的 openPhotoLightbox(recordId, pid) 不传 editing ⇒ lb-del 一直是 display:none，
@@ -339,7 +334,6 @@ fun RecordDetailDialog(
 
     if (confirmDelete) {
         com.xixi.hiking.nativeapp.ui.GlassConfirm(
-            hazeState = hazeState,
             title = "删除这条记录？",
             message = "「${record.name}」将被永久删除，不能恢复。",
             confirmText = "删除",

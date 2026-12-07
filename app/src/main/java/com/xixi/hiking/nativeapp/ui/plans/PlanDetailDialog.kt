@@ -49,7 +49,6 @@ import com.xixi.hiking.nativeapp.ui.GlassTextField
 import com.xixi.hiking.nativeapp.ui.theme.Radii
 import com.xixi.hiking.nativeapp.ui.records.diffLabel
 import com.xixi.hiking.nativeapp.ui.theme.AccentIndigo
-import dev.chrisbanes.haze.HazeState
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -62,7 +61,6 @@ import com.xixi.hiking.nativeapp.ui.PickerField
 @Composable
 fun PlanDetailDialog(
     initial: PlannedTripEntity?,
-    hazeState: HazeState,
     onDismiss: () -> Unit,
     onSave: (PlannedTripEntity) -> Unit,
     onDelete: (() -> Unit)? = null,
@@ -98,7 +96,7 @@ fun PlanDetailDialog(
 
     GlassOverlay(
         bottomClose = false,
-        hazeState = hazeState, onDismiss = onDismiss,
+        onDismiss = onDismiss,
         maxWidthFraction = 0.88f, corner = 26
     ) {
         Column(
@@ -298,7 +296,6 @@ fun PlanDetailDialog(
 
     if (confirmComplete) {
         GlassConfirm(
-            hazeState = hazeState,
             title = "确认走完了？",
             message = "「${base.name}」会从计划里移走，并生成一条徒步记录（名称 / 难度 / 海拔已填好）。里程、照片可以之后补。",
             confirmText = "确认完成",
@@ -310,7 +307,6 @@ fun PlanDetailDialog(
 
     if (confirmDelete) {
         GlassConfirm(
-            hazeState = hazeState,
             title = "删除这个计划？",
             message = "「${base.name}」将被永久删除。",
             confirmText = "删除",
@@ -325,7 +321,6 @@ fun PlanDetailDialog(
         GlassDateTimePicker(
             initial = date,
             withTime = false,
-            hazeState = hazeState,
             onDismiss = { showDatePicker = false },
             onConfirm = { iso ->
                 date = iso.take(10)
@@ -384,14 +379,13 @@ private fun displayPlanDate(raw: String): String {
 @Composable
 fun PlanDueDialog(
     planName: String,
-    hazeState: HazeState,
     onDismiss: () -> Unit,
     onComplete: () -> Unit,
     onDelay: () -> Unit
 ) {
     GlassOverlay(
         bottomClose = false,
-        hazeState = hazeState, onDismiss = onDismiss,
+        onDismiss = onDismiss,
         maxWidthFraction = 0.86f, corner = 24
     ) {
         Column(Modifier.fillMaxWidth()) {

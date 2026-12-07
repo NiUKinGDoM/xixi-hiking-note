@@ -46,7 +46,6 @@ import com.xixi.hiking.nativeapp.ui.glassPanel
 import com.xixi.hiking.nativeapp.ui.liquid.liquidGlassChip
 import com.xixi.hiking.nativeapp.ui.theme.AccentIndigo
 import com.xixi.hiking.nativeapp.ui.theme.LocalIsDark
-import dev.chrisbanes.haze.HazeState
 import java.util.Calendar
 import com.xixi.hiking.nativeapp.ui.theme.Ink
 import com.xixi.hiking.nativeapp.ui.liquid.glassStatic
@@ -68,7 +67,6 @@ private data class MonthBucket(
 @Composable
 fun HeatmapCard(
     records: List<RecordEntity>,
-    hazeState: HazeState,
     onOpenRecord: (RecordEntity) -> Unit,
     onOpenReview: (Int) -> Unit = {},
     /**

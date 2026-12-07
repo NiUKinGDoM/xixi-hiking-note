@@ -66,7 +66,6 @@ import kotlinx.coroutines.launch
 import com.xixi.hiking.nativeapp.data.PhotoEntity
 import com.xixi.hiking.nativeapp.data.PhotoStore
 import com.xixi.hiking.nativeapp.ui.GlassConfirm
-import dev.chrisbanes.haze.HazeState
 import com.xixi.hiking.nativeapp.ui.theme.DangerRed
 
 /**
@@ -114,7 +113,6 @@ fun PhotoLightbox(
     editing: Boolean = false,
     onAdd: (() -> Unit)? = null,
     onDelete: ((PhotoEntity) -> Unit)? = null,
-    hazeState: HazeState? = null,
     title: String? = null
 ) {
     if (photos.isEmpty()) return

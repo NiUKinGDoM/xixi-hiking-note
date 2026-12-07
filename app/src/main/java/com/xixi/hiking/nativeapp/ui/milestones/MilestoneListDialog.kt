@@ -47,7 +47,6 @@ import com.xixi.hiking.nativeapp.data.milestoneProgressText
 import com.xixi.hiking.nativeapp.data.milestoneStats
 import com.xixi.hiking.nativeapp.ui.GlassOverlay
 import com.xixi.hiking.nativeapp.ui.theme.AccentIndigo
-import dev.chrisbanes.haze.HazeState
 import com.xixi.hiking.nativeapp.ui.theme.Ink
 import com.xixi.hiking.nativeapp.ui.theme.LocalIsDark
 
@@ -62,7 +61,6 @@ private val Amber = Color(0xFFF59E0B)
 @Composable
 fun MilestoneListDialog(
     records: List<RecordEntity>,
-    hazeState: HazeState,
     onDismiss: () -> Unit
 ) {
     val ctx = LocalContext.current
@@ -80,7 +78,6 @@ fun MilestoneListDialog(
     }
 
     GlassOverlay(
-        hazeState = hazeState,
         onDismiss = onDismiss,
         maxWidthFraction = 0.92f,
         corner = 22,

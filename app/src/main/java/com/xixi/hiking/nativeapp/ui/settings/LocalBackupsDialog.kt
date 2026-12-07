@@ -43,12 +43,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.xixi.hiking.nativeapp.data.LocalBackup
+import com.xixi.hiking.nativeapp.ui.appLocale
 import com.xixi.hiking.nativeapp.ui.GlassConfirm
 import com.xixi.hiking.nativeapp.ui.GlassOverlay
 import com.xixi.hiking.nativeapp.ui.theme.Radii
 import com.xixi.hiking.nativeapp.ui.theme.AccentIndigo
 import com.xixi.hiking.nativeapp.ui.theme.LocalIsDark
-import dev.chrisbanes.haze.HazeState
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -63,7 +63,6 @@ import com.xixi.hiking.nativeapp.ui.theme.Ink
  */
 @Composable
 fun LocalBackupsDialog(
-    hazeState: HazeState,
     onDismiss: () -> Unit,
     /** 立即备份一份（由调用方提供 JSON 生成逻辑，避免这里依赖数据库） */
     onBackupNow: () -> Unit,
@@ -101,7 +100,7 @@ fun LocalBackupsDialog(
         loading = false
     }
 
-    GlassOverlay(hazeState = hazeState, onDismiss = onDismiss, maxWidthFraction = 0.92f, corner = 26) {
+    GlassOverlay(onDismiss = onDismiss, maxWidthFraction = 0.92f, corner = 26) {
         Column(Modifier.fillMaxWidth()) {
             // 标题
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -273,9 +272,8 @@ fun LocalBackupsDialog(
 
     confirmRestore?.let { f ->
         GlassConfirm(
-            hazeState = hazeState,
             title = "用这份备份覆盖当前数据？",
-            message = "备份时间：${SimpleDateFormat("M月d日 HH:mm", Locale.getDefault()).format(Date(f.lastModified()))}\n\n" +
+            message = "备份时间：${SimpleDateFormat("M月d日 HH:mm", appLocale()).format(Date(f.lastModified()))}\n\n" +
                 "现在已有的记录会被同名条目覆盖；备份里没有的条目会保留。建议先备份一份保底",
             confirmText = "恢复",
             onConfirm = { confirmRestore = null; onRestore(f); tick++ },
@@ -285,7 +283,6 @@ fun LocalBackupsDialog(
 
     confirmDelete?.let { f ->
         GlassConfirm(
-            hazeState = hazeState,
             title = "删除这份备份？",
             message = "删了就没法从这一份恢复了，其他备份不受影响",
             confirmText = "删除",

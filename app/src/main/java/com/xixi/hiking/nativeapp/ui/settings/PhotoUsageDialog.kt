@@ -40,7 +40,6 @@ import com.xixi.hiking.nativeapp.ui.GlassButton
 import com.xixi.hiking.nativeapp.ui.GlassConfirm
 import com.xixi.hiking.nativeapp.ui.GlassOverlay
 import com.xixi.hiking.nativeapp.ui.theme.LocalIsDark
-import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -66,7 +65,6 @@ import com.xixi.hiking.nativeapp.ui.theme.DangerRed
  */
 @Composable
 fun PhotoUsageDialog(
-    hazeState: HazeState,
     onDismiss: () -> Unit
 ) {
     val ctx = LocalContext.current
@@ -97,7 +95,6 @@ fun PhotoUsageDialog(
     val (numText, unitText) = sizeParts(bytes)
 
     GlassOverlay(
-        hazeState = hazeState,
         onDismiss = onDismiss,
         maxWidthFraction = 0.90f,
         corner = 20,
@@ -276,7 +273,6 @@ fun PhotoUsageDialog(
         val n = usage?.orphans?.size ?: 0
         val mb = usage?.orphanMb ?: "0.0"
         GlassConfirm(
-            hazeState = hazeState,
             title = "清理缓存照片",
             message = "发现 $n 张不属于任何记录的缓存照片，共 $mb MB。\n" +
                 "只删这些游离文件 —— 记录里保存的照片一张都不会动",

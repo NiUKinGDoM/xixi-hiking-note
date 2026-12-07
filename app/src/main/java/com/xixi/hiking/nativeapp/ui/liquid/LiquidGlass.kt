@@ -12,12 +12,17 @@ package com.xixi.hiking.nativeapp.ui.liquid
 // ══════════════════════════════════════════════════════════════════
 
 import android.os.Build
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
@@ -43,47 +48,16 @@ import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.drawBackdrop
 import com.kyant.backdrop.effects.blur
 import com.kyant.backdrop.effects.lens
+import com.kyant.backdrop.effects.runtimeShaderEffect
 import com.kyant.backdrop.highlight.Highlight
 import com.kyant.backdrop.shadow.InnerShadow
 import com.kyant.backdrop.shadow.Shadow
 import com.xixi.hiking.nativeapp.ui.theme.LocalIsDark
 import com.xixi.hiking.nativeapp.ui.theme.DangerRed
 
-/**
- * ★★液态玻璃（Liquid Glass）—— 2026-11-02 换用 Kyant0/backdrop 库
- *
- * ── 为什么要换 ──────────────────────────────────────────────
- * 之前这套是手搓的：内容层用 GraphicsLayer 离屏录制，再拿 AGSL RuntimeShader 采样，
- * 坐标对齐、RenderEffect 链、三重降级全得自己算。能跑，但有两个死在根上的问题：
- *   ① 玻璃只能有一层 —— 浮层采样内容层，内容层里的卡片再采样就是递归（采样到自己）
- *   ② 每加一处玻璃都要重新调一遍折射/色散/高光参数，越调越像"磨砂塑料"
- *
- * backdrop 库（4.4k star，Compose 圈液态玻璃的事实标准）把这些做成了基础设施：
- *   · 背景 = 一个 [Backdrop] 对象（图层录制 / 纯 Canvas 绘制 / 组合）
- *   · 玻璃 = `Modifier.drawBackdrop(backdrop) { blur(); lens() }`
- *   · **可以嵌套**：玻璃自己能"导出"一份 backdrop 给里面的子级玻璃采样
- *
- * ── 三层 backdrop（这是整个视觉的地基，别乱动）──────────────
- *
- *   bgBackdrop      = CanvasBackdrop，纯背景（渐变 + 光斑）
- *                     → 页面里的卡片 / 按钮采样它。安全：不会折射到别的卡片。
- *
- *   contentBackdrop = LayerBackdrop，背景 + 全部页面内容
- *                     → 底栏、弹窗采样它。这是真·backdrop：滚到玻璃下面的记录
- *                       会被真实弯折 + 色散。
- *
- *   dialogBackdrop  = LayerBackdrop，弹窗自己导出的合成结果
- *                     → 弹窗**内部**的按钮采样它。所以按钮不会把弹窗背后的
- *                       18 行列表折进来（那才是最丑的效果）。
- *
- * ── 能力降级（库内置，不用管）────────────────────────────────
- *   · lens() 折射需要 API 33+（AGSL），低版本库内部直接 return
- *   · blur() 需要 API 31+，低版本同样 return
- *   · 都不可用时玻璃只剩 Highlight + 染色 —— 仍然是玻璃，只是没有像素级弯折
- *   · 应用侧不用写任何 if：传进去的 backdrop 为空时自动走 [emptyBackdrop]
- */
-object LiquidGlass {
 
+
+object LiquidGlass {
     /**
      * ★总开关（设置页可关）。
      * 关闭后所有玻璃走 [emptyBackdrop]：只剩染色 + 高光，不采样任何背景 —— 零风险模式。
@@ -123,16 +97,9 @@ object LiquidGlass {
         if (!enabled || backdrop == null) emptyBackdrop() else backdrop
 
     /**
-     * ★★折射 shader 在本机编不过时，永久跳过 lens（只留 blur）。
-     *
-     * 为什么需要这个：`lens()` 内部是 `RuntimeShader(AGSL)`，AGSL 是**设备上的编译器**
-     * 现编的。同一个 shader 字符串，在不同 GPU 驱动 / 不同 Android 版本上成功率不一样：
-     *   · Robolectric（JVM 上的 SkSL 编译器很老）→ cannot swizzle value of type 'shader'
-     *   · 少数 OEM 的驱动 → 类似报错
-     * 不兜住的话，一进页面就抛在 draw 阶段 ⇒ 整屏白。
-     *
-     * 用普通 @Volatile 而不是 state：它在绘制阶段写，写成 state 会「重组→重绘→再写」死循环。
-     * 第一次失败后永久跳过，避免每帧都抛异常（每帧抛一次比不折射还慢）。
+     * ★AGSL 是**设备现编**的（Robolectric 的老 SkSL、少数 OEM 驱动都会编不过），
+     *   编不过时在 draw 阶段抛就是整屏白 ⇒ 第一次失败后永久跳过 lens，只留 blur。
+     *   ★用 @Volatile 而不是 state：它在绘制阶段写，写成 state 会「重组→重绘→再写」死循环。
      */
     @Volatile
     private var lensBroken = false
@@ -141,6 +108,39 @@ object LiquidGlass {
 
     fun markLensBroken() {
         lensBroken = true
+    }
+
+    /**
+     * ★自定义 AGSL 同理：某台机器的 AGSL 编译器编不过我们这段，就永久跳过。
+     *   规则跟 lens 完全一样 —— 第一次失败后不再尝试，避免每帧抛异常。
+     */
+    @Volatile
+    private var rimShaderBroken = false
+
+    fun rimShaderUsable(): Boolean = !rimShaderBroken && Build.VERSION.SDK_INT >= 33
+
+    fun markRimShaderBroken() {
+        rimShaderBroken = true
+    }
+
+    /** 磨砂颗粒同上：编不过就永久跳过，绝不每帧抛。 */
+    @Volatile
+    private var grainShaderBroken = false
+
+    fun grainShaderUsable(): Boolean = !grainShaderBroken && Build.VERSION.SDK_INT >= 33
+
+    fun markGrainShaderBroken() {
+        grainShaderBroken = true
+    }
+
+    /** 顶栏渐进模糊同上：编不过就退回统一模糊 + 羽化（老观感，但不崩）。 */
+    @Volatile
+    private var progressiveBlurBroken = false
+
+    fun progressiveBlurUsable(): Boolean = !progressiveBlurBroken && Build.VERSION.SDK_INT >= 33
+
+    fun markProgressiveBlurBroken() {
+        progressiveBlurBroken = true
     }
 
     /**
@@ -247,7 +247,7 @@ private val DefaultHighlightProvider: () -> Highlight? = {
         width = 0.7.dp,
         alpha = 1f,
         style = com.kyant.backdrop.highlight.HighlightStyle.Default(
-            intensity = 0.48f,
+            color = Color.White.copy(alpha = 0.48f),
             angle = 45f,
             falloff = 0.95f
         )
@@ -416,6 +416,23 @@ fun Modifier.liquidGlassSurface(
                     // 没有模糊就只是少了点毛感，玻璃本体还在
                 }
             }
+
+            // ★★2.0 新能力：极淡磨砂颗粒（常驻）。噪点坐标绑屏幕像素，
+            //   颗粒"长在玻璃上"，不随背后的内容滚。强度再高就显脏。
+            if (LiquidGlass.grainShaderUsable()) {
+                try {
+                    runtimeShaderEffect(
+                        key = "GlassGrain",
+                        shaderString = GLASS_GRAIN_AGSL,
+                        uniformShaderName = "content"
+                    ) {
+                        setFloatUniform("size", size.width, size.height)
+                        setFloatUniform("intensity", 0.045f)
+                    }
+                } catch (t: Throwable) {
+                    LiquidGlass.markGrainShaderBroken()
+                }
+            }
         }
     }
 
@@ -433,7 +450,7 @@ fun Modifier.liquidGlassSurface(
                         width = edgeWidth.dp,
                         alpha = 1f,
                         style = com.kyant.backdrop.highlight.HighlightStyle.Default(
-                            intensity = 0.48f,
+                            color = Color.White.copy(alpha = 0.48f),
                             angle = 45f,
                             falloff = 0.95f
                         )
@@ -1082,7 +1099,10 @@ fun Modifier.liquidGlassChip(
     }
     val shapeProvider = remember(shape) { { shape } }
 
-    val effects: BackdropEffectScope.() -> Unit = remember(strong) {
+    // ★★2.0 新能力：按下时才挂自定义 AGSL（边缘彩边）。静止不挂，零开销。
+    //   ★键里必须带 pressed：effects 是 drawBackdrop 的 element 参数，变一次就重算一遍
+    //   renderEffect —— 按下/松开各一次，可以接受；但**绝不能**把动画值放进来。
+    val effects: BackdropEffectScope.() -> Unit = remember(strong, pressed) {
         {
             // 按钮矮：折射高度压到 4~6dp，再多就成鱼眼了
             if (LiquidGlass.lensUsable()) {
@@ -1104,8 +1124,47 @@ fun Modifier.liquidGlassChip(
                 blur(radius = (if (strong) 4f else 3f).dp.toPx())
             } catch (t: Throwable) {
             }
+
+            // ★★2.0 新能力：极淡磨砂颗粒（常驻，按钮/芯片/底栏项同款）
+            if (LiquidGlass.grainShaderUsable()) {
+                try {
+                    runtimeShaderEffect(
+                        key = "GlassGrain",
+                        shaderString = GLASS_GRAIN_AGSL,
+                        uniformShaderName = "content"
+                    ) {
+                        setFloatUniform("size", size.width, size.height)
+                        setFloatUniform("intensity", 0.04f)
+                    }
+                } catch (t: Throwable) {
+                    LiquidGlass.markGrainShaderBroken()
+                }
+            }
+
+            // ★★2.0 新能力：按下时给玻璃外沿加一圈极细的彩边（RGB 分离 + 内侧提亮）。
+            //   · 只在 pressed 时挂，松手即摘 —— 静止完全不跑这条 shader
+            //   · 失败（AGSL 编不过）就永久跳过，跟 lens 同一套兜底
+            //   · shift 0.7dp 是"刚好看得见"的下限；再大会像廉价滤镜
+            if (pressed && LiquidGlass.rimShaderUsable()) {
+                try {
+                    runtimeShaderEffect(
+                        key = "GlassRimChroma",
+                        shaderString = GLASS_RIM_CHROMA_AGSL,
+                        uniformShaderName = "content"
+                    ) {
+                        setFloatUniform("size", size.width, size.height)
+                        setFloatUniform("shift", 0.7f * density, 0f)
+                        setFloatUniform("intensity", if (strong) 0.09f else 0.07f)
+                    }
+                } catch (t: Throwable) {
+                    LiquidGlass.markRimShaderBroken()
+                }
+            }
         }
     }
+
+    // ★★2.0 新能力：按下扫光（onDrawFront）—— 实现见 GlassPressSweep.kt
+    val sweepDraw: DrawScope.() -> Unit = rememberPressSweep(pressed, LocalIsDark.current)
 
     val highlightProvider = remember(strong, pressed) {
         // 按下时高光拉满：玻璃「凸显」的一半靠这个（另一半是 scale + 提亮）
@@ -1129,13 +1188,9 @@ fun Modifier.liquidGlassChip(
     }
 
     this
-        // ★★★方块的真正根因（2026-11-02 用户第三次反馈，这次治了根）：
-        //   按下缩放原来是通过 drawBackdrop 的 `layerBlock` 传的 —— 那个参数为 null 时
-        //   根本不挂 graphicsLayer，于是 Modifier 链在「按下多一层 / 松手少一层」之间来回变。
-        //   链一变，节点就要重建渲染层，旧位置那块**矩形离屏层**没被及时清掉 ⇒
-        //   屏幕上留下"当前按钮 + 上一个按钮"两个方块。
-        //   修法：这一层 graphicsLayer **常驻**（永远在链上），按下时只改它的 scale 参数。
-        //   链结构从此恒定，不再重建 → 方块消失。
+        // ★★★2026-11-02「按下出现方块」的根因：按下缩放曾走 drawBackdrop 的 layerBlock，
+        //   为 null 时不挂 graphicsLayer ⇒ Modifier 链长度来回变 ⇒ 离屏层重建、旧矩形没清掉。
+        //   修法：这层 graphicsLayer **常驻**，按下只改 scale ⇒ 链恒定，方块消失。
         .graphicsLayer {
             val s = if (pressed) 1.06f else 1f
             scaleX = s
@@ -1159,108 +1214,10 @@ fun Modifier.liquidGlassChip(
         // ★缩放已经挪到上面那层常驻 graphicsLayer 了，这里不再传 layerBlock
         //   （传了就又会出现"链长度变化"的问题）。
         layerBlock = null,
-        onDrawSurface = {
-            // ★本体要"薄"：玻璃的厚度靠边缘折射 + 棱 + 内壁，不靠一块白。
-            //   用户连着两轮说"还不够透明"，所以这里一路压到 0.10 —— 几乎是清水。
-            val a = when {
-                pressed -> 0.18f   // 凸显：稍微亮一点就够了，亮太多就成白片
-                strong -> 0.10f
-                else -> 0.08f
-            } * (if (enabled) 1f else 0.55f)
-            // 本体：上亮下暗 = 有厚度
-            drawRect(
-                brush = androidx.compose.ui.graphics.Brush.verticalGradient(
-                    0f to (if (isDark) Color(0xFF3A4A66) else Color.White).copy(alpha = a + 0.06f),
-                    0.5f to (if (isDark) Color(0xFF3A4A66) else Color.White).copy(alpha = a),
-                    1f to (if (isDark) Color(0xFF223047) else Color(0xFFDDE6F5)).copy(alpha = a + 0.04f)
-                )
-            )
-            // 强调色浸润（选中态不传 tint = 纯中性玻璃色）
-            if (tint != null) {
-                val ta = (if (strong) 0.14f else 0.08f) *
-                    (if (pressed) 1.35f else 1f) *
-                    (if (enabled) 1f else 0.5f)
-                drawRect(
-                    brush = androidx.compose.ui.graphics.Brush.verticalGradient(
-                        0f to tint.copy(alpha = ta * 0.5f),
-                        1f to tint.copy(alpha = ta)
-                    )
-                )
-            }
-
-            // ★★轮廓暗线（2026-11-02）：白玻璃压在**白色弹窗**上会整块隐身 ——
-            //   只剩一圈极淡的白边，看起来像"没有按钮"（本地备份弹窗里的
-            //   「现在备份一份」就是这个毛病）。
-            //   加一道 1dp 的淡暗轮廓把形状"扣"出来，白描边才像高光。
-            val outlineR = androidx.compose.ui.geometry.CornerRadius(
-                if (pill) size.height / 2f else corner.dp.toPx(),
-                if (pill) size.height / 2f else corner.dp.toPx()
-            )
-            drawRoundRect(
-                color = Color.Black.copy(
-                    // 深色主题下 0.24 会把轮廓压成一条亮白线（暗底上的暗线反而显眼），收到 0.16
-                    alpha = (if (isDark) 0.16f else 0.09f) * (if (enabled) 1f else 0.5f)
-                ),
-                cornerRadius = outlineR,
-                style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx())
-            )
-
-            // ══ 第二层玻璃 ═══════════════════════════════════════
-            //   内缩 2dp 再画一个小一圈的胶囊棱（亮） + 更里面一道极淡的反光。
-            //   这两笔就是"玻璃叠玻璃"的观感来源：看得到里面还有一层轮廓。
-            val h = size.height
-            val inset = (2f * density).coerceAtMost(h * 0.16f)
-            if (inset > 0f && size.width > inset * 2.5f) {
-                val w = size.width - inset * 2f
-                val ih = h - inset * 2f
-                // 内层形状跟外层一致：胶囊 or 圆角
-                val ir = if (pill) ih / 2f else (corner.dp.toPx() - inset).coerceAtLeast(0f)
-                val irc = androidx.compose.ui.geometry.CornerRadius(ir, ir)
-                val tl = androidx.compose.ui.geometry.Offset(inset, inset)
-                val isz = androidx.compose.ui.geometry.Size(w, ih)
-                // ① 内层棱：上沿更亮，下沿保持一点（玻璃有朝向）
-                //    ★亮度收到 0.34：原来 0.62 会和外面两道反光叠成三圈白边
-                drawRoundRect(
-                    brush = androidx.compose.ui.graphics.Brush.verticalGradient(
-                        0f to Color.White.copy(alpha = if (isDark) 0.14f else 0.34f),
-                        0.45f to Color.White.copy(alpha = if (isDark) 0.04f else 0.09f),
-                        1f to Color.White.copy(alpha = if (isDark) 0.06f else 0.15f)
-                    ),
-                    topLeft = tl,
-                    size = isz,
-                    cornerRadius = irc,
-                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 0.8f * density)
-                )
-                // ② 内层膜的极淡反光：越往里越透明，做出"厚度"
-                drawRoundRect(
-                    brush = androidx.compose.ui.graphics.Brush.verticalGradient(
-                        0f to Color.White.copy(alpha = if (isDark) 0.05f else 0.14f),
-                        0.5f to Color.Transparent
-                    ),
-                    topLeft = androidx.compose.ui.geometry.Offset(inset, inset),
-                    size = androidx.compose.ui.geometry.Size(w, ih * 0.55f),
-                    cornerRadius = irc
-                )
-            }
-
-            // ══ 外沿的内壁反光（2026-11-02「反射再多一点」）══════════
-            //   按钮小，所以只做一圈 2.5dp 的渐变描边：顶部最亮、底部留一点地面反射。
-            //   这一笔 + 库的 Highlight（贴最外沿）叠起来，边缘才有"厚玻璃棱"的双层反光。
-            val or = androidx.compose.ui.geometry.CornerRadius(
-                if (pill) size.height / 2f else corner.dp.toPx(),
-                if (pill) size.height / 2f else corner.dp.toPx()
-            )
-            drawRoundRect(
-                brush = androidx.compose.ui.graphics.Brush.verticalGradient(
-                    0.00f to Color.White.copy(alpha = if (isDark) 0.14f else 0.26f),
-                    0.35f to Color.White.copy(alpha = if (isDark) 0.03f else 0.06f),
-                    1.00f to Color.White.copy(alpha = if (isDark) 0.08f else 0.14f)
-                ),
-                cornerRadius = or,
-                // ★1.5dp：小按钮上再厚就成白圈了
-                style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.5f * density)
-            )
-        }
+        // ★2.0：内容之上那一层 —— 按下时的扫光（见上面 sweepDraw 的说明）
+        onDrawFront = sweepDraw,
+        // ★面皮绘制已抽到 GlassChipFace.kt（drawChipFace），这里只传状态
+        onDrawSurface = { drawChipFace(isDark, pressed, strong, enabled, tint, corner, pill) }
     )
 }
 
@@ -1270,7 +1227,7 @@ private val strongHighlightProvider: () -> Highlight? = {
         width = 1.0.dp,
         alpha = 1f,
         style = com.kyant.backdrop.highlight.HighlightStyle.Default(
-            intensity = 0.66f,
+            color = Color.White.copy(alpha = 0.66f),
             angle = 45f,
             falloff = 0.9f
         )

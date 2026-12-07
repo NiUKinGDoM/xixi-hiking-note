@@ -6,7 +6,7 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 
 export JAVA_HOME="${JAVA_HOME:-C:/Users/NIU-XC/Desktop/buddy/2026-08-07-13-58-04/jdk-21.0.12}"
-GRADLE="${GRADLE_BIN:-C:/Users/NIU-XC/Desktop/buddy/2026-08-07-13-58-04/gradle-8.11.1/bin/gradle}"
+GRADLE="${GRADLE_BIN:-C:/Users/NIU-XC/Desktop/buddy/2026-08-07-13-58-04/gradle-9.9.3/bin/gradle}"
 
 "$GRADLE" :app:testDebugUnitTest \
   --tests "com.xixi.hiking.nativeapp.ClickSmokeTest" \

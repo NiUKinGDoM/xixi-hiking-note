@@ -26,10 +26,6 @@ import com.xixi.hiking.nativeapp.ui.liquid.liquidGlassSurface
 import com.xixi.hiking.nativeapp.ui.theme.AccentIndigo
 import com.xixi.hiking.nativeapp.ui.theme.LocalIsDark
 import com.xixi.hiking.nativeapp.ui.theme.Radii
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.haze
-import dev.chrisbanes.haze.hazeChild
-import dev.chrisbanes.haze.materials.HazeMaterials
 
 /**
  * ★液态玻璃 v2（Liquid Glass）
@@ -50,13 +46,6 @@ import dev.chrisbanes.haze.materials.HazeMaterials
 //   各处引用改成 import com.xixi.hiking.nativeapp.ui.theme.Radii
 
 
-/**
- * 兼容保留：原来这层是给 Haze 标记「可被采样的内容」。
- * 2026-11-01 起 App 不再使用 Haze（见 liquidGlass 的注释），这里是空实现 ——
- * 保留函数是为了不动各页面的调用点，将来若恢复采样可以直接接回来。
- */
-@Suppress("UNUSED_PARAMETER")
-fun Modifier.glassSource(state: HazeState): Modifier = this
 
 
 /**

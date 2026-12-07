@@ -688,6 +688,15 @@ fun GlassBottomBar(
                         scaleX = s.first
                         scaleY = s.second
                         translationY = -1.dp.toPx() * pressProgress
+                        // ★★2026-12-07 液体拉伸「从尾部拉出去」：
+                        //   原来以中心为原点等比缩放，胶囊像被两只手一起扯 —— 是"气球"不是"液体"。
+                        //   现在把原点钉在**拖动方向的反侧**：往右拖就钉左端，往左拖就钉右端。
+                        //   一端不动、另一端被甩出去，这才是液体被拖拽的观感。
+                        //   （纯 graphicsLayer，无离屏、不重建效果链，可安全每帧变）
+                        transformOrigin = androidx.compose.ui.graphics.TransformOrigin(
+                            pivotFractionX = if (shapeVel.value >= 0f) 0f else 1f,
+                            pivotFractionY = 0.5f
+                        )
                     }
                     .liquidGlassSurface(
                         // ★采样 combined：页面 + 底栏 + 镜像图标 ⇒ 胶囊内部是真·折射后的图标文字
@@ -740,15 +749,7 @@ fun GlassBottomBar(
 //    而不是把页面整体往下推（推下去就永远没有东西经过玻璃，模糊等于没做）。
 // ══════════════════════════════════════════════════════════════════
 
-/**
- * 标题行的行高（玻璃的"实体"部分）。羽化带从这条线的下沿开始。
- *
- * ★2026-11-03 放大：46 → 50dp，标题 19 → 22sp。
- *   用户原话：「顶部的大标题横条太小太窄了，放大，字也放大」。
- *   22sp 不是随手取的 —— Web 在手机端就是这条规则（app.css:2071
- *   `@media(max-width:640px) { #appTitle { font-size:22px } }`），桌面端才是 18px。
- *   46dp 是照 19sp 小字配的；字涨到 22sp 后行高必须跟上，否则羽化带会咬到字底。
- */
+
 private val TopBarRowHeight = 42.dp
 
 /** 羽化带高度：模糊/膜在这个区间里渐变到零。短了像切一刀，长了会把正文糊掉 */
@@ -826,6 +827,10 @@ fun TopGlassBar(
     // 模糊半径：顶栏要"糊成一片色"，太小等于没糊（8dp 还能看出字影）
     val effects: BackdropEffectScope.() -> Unit = remember {
         {
+            // ★★2026-12-07 回滚：试过写 AGSL 做"变半径渐进模糊"，用户一眼看出毛病 ——
+            //   「把下边的文字散开了」。原因是 9 点采样在大半径下等于把文字叠出 8 个副本，
+            //   看到的是**重影**，不是模糊。真高斯要几十个采样点，顶栏全宽撑不住。
+            //   ⇒ 回到库自带的 blur：均匀模糊 + 羽化蒙版，这就是"就模糊"该有的样子。
             // 真机上个别驱动创建 RenderEffect 会抛 —— 抛在 draw 阶段就是闪退，必须兜住
             try {
                 blur(radius = 22.dp.toPx())

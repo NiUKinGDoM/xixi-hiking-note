@@ -26,7 +26,7 @@
 | 项 | 值 |
 |---|---|
 | JDK | `C:/Users/NIU-XC/Desktop/buddy/2026-08-07-13-58-04/jdk-21.0.12` |
-| Gradle | `.../gradle-8.11.1/bin/gradle.bat`（**Windows 必须用 .bat**，用 sh 会 WinError 193） |
+| Gradle | `.../gradle-9.9.3/bin/gradle.bat`（**Windows 必须用 .bat**，用 sh 会 WinError 193） |
 | minSdk / target | 24 / 36（Compose 模糊、AGSL 需要 31+，运行时自动降级） |
 | 签名 | 目前用 **debug keystore**（`~/.android/debug.keystore`），方便直接装 |
 | 包名 | `com.xixi.hiking.nativeapp`（与网页版 `com.xixi.hiking` 不同 → 两个独立应用，可共存） |

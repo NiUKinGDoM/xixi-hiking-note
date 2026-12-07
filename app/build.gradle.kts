@@ -1,6 +1,5 @@
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
     // ★Kotlin 2.x：Compose 编译器改为独立插件（替换已废弃的 composeOptions）
     id("org.jetbrains.kotlin.plugin.compose")
     id("com.google.devtools.ksp")
@@ -8,7 +7,9 @@ plugins {
 
 android {
     namespace = "com.xixi.hiking.nativeapp"   // ★与现有 App（com.xixi.hiking）区分，两个可同时安装
-    compileSdk = 36
+    compileSdk = 37
+    // ★backdrop 2.0.2 的 AAR 元数据要求 API 37.2（不是 37.0），AGP 9 用 compileSdkMinor 指定小版本
+    compileSdkMinor = 2
 
     defaultConfig {
         applicationId = "com.xixi.hiking.nativeapp"
@@ -22,7 +23,7 @@ android {
         //   第二段 = (索引 / 121) % 11
         //   每段 0~10 共 11 个值，满 10 进位
         // ⇒ 以后**只改 versionCode 这一行**，版本名自动算出来，不用手抄。
-        val vc = 156
+        val vc = 158
         val idx = vc - 1
         versionCode = vc
         versionName = "1.${(idx / 121) % 11}.${(idx / 11) % 11}.${idx % 11}"
@@ -53,10 +54,9 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions { jvmTarget = "17" }
+    // ★AGP 9：android.kotlinOptions 已移除，JVM 目标改由 kotlin.compilerOptions 指定（见文件末尾）
 
-    testOptions {
-        unitTests.isIncludeAndroidResources = true
+    testOptions {        unitTests.isIncludeAndroidResources = true
         unitTests.isReturnDefaultValues = true
     }
 
@@ -70,8 +70,8 @@ android {
 }
 
 dependencies {
-    // ★BOM 2025.11.01 → Compose UI 1.9.5（backdrop 库的 runtime 依赖版本，必须对齐）
-    val composeBom = platform("androidx.compose:compose-bom:2025.11.01")
+    // ★BOM 2026.12.00 → Compose UI 1.13.1（backdrop 2.0.2 的 runtime 依赖版本，必须对齐）
+    val composeBom = platform("androidx.compose:compose-bom:2026.12.00")
     implementation(composeBom)
 
     implementation("androidx.core:core-ktx:1.12.0")
@@ -106,13 +106,12 @@ dependencies {
     // ★★液态玻璃：Kyant0/backdrop（Compose 版 Liquid Glass 事实标准）
     //   原理：把「背景的副本」画到前景并叠效果 —— blur / lens(折射) / 色散 / 高光 / 阴影。
     //   比自己手搓 AGSL 强在：效果链由库统一编排、自动能力降级、坐标对齐不用自己算。
-    //   minSdk 21（库自带），API 33+ 才有实时折射。
-    implementation("io.github.kyant0:backdrop:1.0.1")
-
-    // ★Haze 仅剩 HazeState 这个空壳类型（glassSource 是空实现，早已不参与渲染）。
-    //   各页面的 hazeState 参数正在清理，清完这行一起删。
-    implementation("dev.chrisbanes.haze:haze:0.7.3")
-    implementation("dev.chrisbanes.haze:haze-materials:0.7.3")
+    //   ★2.0.2（2026-12-07 升级）：要求 compileSdk ≥ 37.2、AGP ≥ 9.1；最低 API 仍是 21，
+    //     API 33+ 才有实时折射。2.0 相对 1.0 的 API 变化只有两处影响我们：
+    //     ① HighlightStyle.Default 不再有 `intensity`，改用 `color = Color.White.copy(alpha=…)`
+    //     ② lens() 只支持 CornerBasedShape / RoundedRectangularShape，其余形状直接抛异常
+    //   新增能力：BackdropEffectScope.runtimeShaderEffect（自定义 AGSL 挂进效果链）。
+    implementation("io.github.kyant0:backdrop:2.0.2")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
 
@@ -123,3 +122,19 @@ dependencies {
     testImplementation("androidx.compose.ui:ui-test-junit4")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 }
+
+// ★AGP 9 移除了 android.kotlinOptions，JVM 目标在这里统一指定
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
+}
+
+// ★Gradle 不会把 -D 自动转发给测试 JVM（Test worker 是独立进程），
+//   所以「刷视觉基线」那条命令 `-DupdateBaseline=true` 以前静默不生效。
+//   这里显式转发，门禁才能真正刷基线。
+tasks.withType<Test>().configureEach {
+    System.getProperty("updateBaseline")?.let { systemProperty("updateBaseline", it) }
+}
+
+

@@ -42,7 +42,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.xixi.hiking.nativeapp.ui.settings.LegalClauseCard
 import com.xixi.hiking.nativeapp.ui.theme.LocalIsDark
-import dev.chrisbanes.haze.HazeState
 import com.xixi.hiking.nativeapp.ui.theme.DangerRed
 
 /**
@@ -105,7 +104,6 @@ fun LegalConsentScreen(
             )
     ) {
         GlassOverlay(
-            hazeState = remember { HazeState() },
             onDismiss = onDecline,
             maxWidthFraction = 0.92f,
             corner = 20,

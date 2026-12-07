@@ -154,7 +154,7 @@ if [ "$WITH_LINT" = "1" ]; then
   echo
   echo "  正在跑 Android Lint（约 2 分钟）…"
   export JAVA_HOME="${JAVA_HOME:-C:/Users/NIU-XC/Desktop/buddy/2026-08-07-13-58-04/jdk-21.0.12}"
-  GRADLE="${GRADLE_BIN:-C:/Users/NIU-XC/Desktop/buddy/2026-08-07-13-58-04/gradle-8.11.1/bin/gradle}"
+  GRADLE="${GRADLE_BIN:-C:/Users/NIU-XC/Desktop/buddy/2026-08-07-13-58-04/gradle-9.9.3/bin/gradle}"
   if "$GRADLE" :app:lintDebug --console=plain >/tmp/lint.log 2>&1; then
     row "Android Lint" "ok" "0 error"
   else
