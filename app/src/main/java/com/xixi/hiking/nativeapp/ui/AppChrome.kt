@@ -736,6 +736,8 @@ fun GlassBottomBar(
                     .liquidGlassSurface(
                         // ★采样 combined：页面 + 底栏 + 镜像图标 ⇒ 胶囊内部是真·折射后的图标文字
                         backdrop = pillBd,
+                        // ★用户 2026-12-07：「去掉底栏磨砂」——胶囊不叠颗粒
+                        grain = false,
                         // 胶囊圆角 = 高度的一半（48 / 2 = 24）⇒ 真胶囊，不是圆角矩形
                         corner = 24,
                         // ★★2026-12-07 缩放移进库的 layerBlock（官方 2.0.2 做法）：

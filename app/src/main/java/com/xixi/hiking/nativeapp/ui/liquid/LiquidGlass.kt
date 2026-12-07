@@ -313,6 +313,8 @@ fun Modifier.liquidGlassSurface(
      * ★只能放恒定非 null 的 lambda：链长度一变（null ↔ 非 null）会重建离屏层、留残影。
      */
     layerBlock: (androidx.compose.ui.graphics.GraphicsLayerScope.() -> Unit)? = null,
+    /** ★磨砂颗粒（2.0 的 grain shader）。底栏胶囊传 false：小面积上颗粒会显脏 */
+    grain: Boolean = true,
     /** 危险操作（红底红边），对齐 Web 版 .check-go-btn */
     danger: Boolean = false,
     /**
@@ -374,7 +376,7 @@ fun Modifier.liquidGlassSurface(
 
     // 效果链用 remember 锁住：DrawBackdropElement.equals 比的是 lambda 引用，
     // 每次重组新建 lambda ⇒ 每次都判不等 ⇒ 绘制缓存全废（滚动会掉帧）。
-    val effects: BackdropEffectScope.() -> Unit = remember(refract, frost, depth, refractAmount, chromatic) {
+    val effects: BackdropEffectScope.() -> Unit = remember(refract, frost, depth, refractAmount, chromatic, grain) {
         {
             // ★先 lens 再 blur：
             //   lens 会把 padding 设成折射高度（采样时要多取一圈），
@@ -431,7 +433,8 @@ fun Modifier.liquidGlassSurface(
 
             // ★★2.0 新能力：极淡磨砂颗粒（常驻）。噪点坐标绑屏幕像素，
             //   颗粒"长在玻璃上"，不随背后的内容滚。强度再高就显脏。
-            if (LiquidGlass.grainShaderUsable()) {
+            //   ★底栏胶囊传 grain = false（用户：「去掉底栏磨砂」）——小面积上颗粒会显脏。
+            if (grain && LiquidGlass.grainShaderUsable()) {
                 try {
                     runtimeShaderEffect(
                         key = "GlassGrain",

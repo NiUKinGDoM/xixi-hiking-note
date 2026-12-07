@@ -12,6 +12,10 @@ package com.xixi.hiking.nativeapp.ui.settings
  * 条目写"用户看得见的变化"，不写内部实现。
  */
 val NativeChangelog: List<Pair<String, String>> = listOf(
+    "v1.1.3.5" to
+        "【优化】\n" +
+        "- 修复：更新日志/隐私政策/免责声明弹窗跑到底栏里（Popup 锚点跟着调用点走，改为钉死窗口左上角）；去掉底栏胶囊的磨砂颗粒\n",
+
     "v1.1.3.4" to
         "【优化】\n" +
         "- 底栏胶囊按下按官方做法放大：缩放移进 layerBlock（玻璃连同采样内容一起缩），鼓出底栏上下各 7dp，图标文字不再被裁；顺带去掉胶囊和底栏的白描边\n",

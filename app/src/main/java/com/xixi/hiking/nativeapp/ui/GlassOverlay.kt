@@ -232,7 +232,19 @@ fun GlassOverlay(
         val hDp = if (cs.height > 0) with(dens) { cs.height.toDp() } else cfg.screenHeightDp.dp
 
         androidx.compose.ui.window.Popup(
-            alignment = Alignment.TopStart,
+            popupPositionProvider = object : androidx.compose.ui.window.PopupPositionProvider {
+                // ★★2026-12-07 固定钉在窗口左上角 —— 这就是「弹窗跑到底栏里」的根因。
+                //   Popup(alignment = TopStart) 的锚点是**调用点所在的布局位置**
+                //   （这三个文档弹窗都声明在设置页底部），于是整个弹窗窗口从那里往下画，
+                //   内容被推到屏幕下沿、压在底栏上。
+                //   返回 (0,0)：相对应用窗口左上，跟调用点声明在哪无关。
+                override fun calculatePosition(
+                    anchorBounds: androidx.compose.ui.unit.IntRect,
+                    windowSize: androidx.compose.ui.unit.IntSize,
+                    layoutDirection: androidx.compose.ui.unit.LayoutDirection,
+                    popupContentSize: androidx.compose.ui.unit.IntSize
+                ): androidx.compose.ui.unit.IntOffset = androidx.compose.ui.unit.IntOffset(0, 0)
+            },
             properties = androidx.compose.ui.window.PopupProperties(
                 focusable = false,
                 clippingEnabled = false
@@ -309,7 +321,17 @@ private fun GlassOverlayImpl(
 
     // ★限高按屏高算，不能给死 dp：矮屏（折叠屏外屏 320×780）上死 dp 会溢出去
     val cfg = LocalConfiguration.current
-    val screenH = cfg.screenHeightDp.dp
+    // ★★2026-12-07 修「弹窗跑到底栏里」：尺寸必须用**窗口可用区**（containerSize），
+    //   不能用 cfg.screenHeightDp —— 后者含状态栏 + 导航栏，在真机上比 Popup 实际可用区
+    //   高出 60~90dp，于是 Box(全屏) 比窗口大、居中后再被 navigationBarsPadding 往下推，
+    //   整块弹窗就沉到屏幕底部压在底栏上。第 228 行那处早改过，这里漏了。
+    val winInfo = androidx.compose.ui.platform.LocalWindowInfo.current
+    val densInfo = androidx.compose.ui.platform.LocalDensity.current
+    val csInfo = winInfo.containerSize
+    val screenH = if (csInfo.height > 0) with(densInfo) { csInfo.height.toDp() }
+    else cfg.screenHeightDp.dp
+    val screenW = if (csInfo.width > 0) with(densInfo) { csInfo.width.toDp() }
+    else cfg.screenWidthDp.dp
     // ★★2026-11-03 弹窗尺寸/位置统一（用户：「归类弹窗大小和位置的适配，现在问题还是很多」）
     //   Web 的规矩：遮罩 padding 20、卡片 max-width 400px、宽度按用途分三档、
     //   高度上限按屏高算并给上下留白。这里照抄，另外把屏幕可用高度先扣掉安全区，
@@ -470,7 +492,19 @@ private fun GlassOverlayImpl(
         // 而 Compose 的 DialogProperties 不开放 dimAmount；Popup 天生没有 dim，
         // 也不会抢占返回键（focusable = false ⇒ 返回键仍由主窗口的 BackHandler 处理）。
         androidx.compose.ui.window.Popup(
-            alignment = Alignment.TopStart,
+            popupPositionProvider = object : androidx.compose.ui.window.PopupPositionProvider {
+                // ★★2026-12-07 固定钉在窗口左上角 —— 这就是「弹窗跑到底栏里」的根因。
+                //   Popup(alignment = TopStart) 的锚点是**调用点所在的布局位置**
+                //   （这三个文档弹窗都声明在设置页底部），于是整个弹窗窗口从那里往下画，
+                //   内容被推到屏幕下沿、压在底栏上。
+                //   返回 (0,0)：相对应用窗口左上，跟调用点声明在哪无关。
+                override fun calculatePosition(
+                    anchorBounds: androidx.compose.ui.unit.IntRect,
+                    windowSize: androidx.compose.ui.unit.IntSize,
+                    layoutDirection: androidx.compose.ui.unit.LayoutDirection,
+                    popupContentSize: androidx.compose.ui.unit.IntSize
+                ): androidx.compose.ui.unit.IntOffset = androidx.compose.ui.unit.IntOffset(0, 0)
+            },
             properties = androidx.compose.ui.window.PopupProperties(
                 focusable = false,
                 clippingEnabled = false
@@ -483,8 +517,8 @@ private fun GlassOverlayImpl(
                 //   里面的 fillMaxSize() 会塌成 0（弹窗就"看不见"了）。
                 Box(
                     Modifier
-                        .width(cfg.screenWidthDp.dp)
-                        .height(cfg.screenHeightDp.dp)
+                        .width(screenW)
+                        .height(screenH)
                 ) { body() }
             }
         }
