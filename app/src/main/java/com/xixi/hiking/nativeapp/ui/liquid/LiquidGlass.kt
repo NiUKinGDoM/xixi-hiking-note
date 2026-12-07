@@ -301,6 +301,18 @@ fun Modifier.liquidGlassSurface(
      */
     showShadow: Boolean = true,
     exported: LayerBackdrop? = null,
+    /**
+     * ★★2026-12-07 缩放层（官方 2.0.2 LiquidBottomTabs 的做法）：直接透传给 drawBackdrop。
+     *
+     * 为什么不能用外层的 Modifier.graphicsLayer 做放大：
+     *   外层 graphicsLayer 只放大**玻璃外壳**的绘制输出；采样坐标（layoutCoordinates）
+     *   仍是未缩放的布局坐标 ⇒ 放大后玻璃边缘吃不到足够内容，图标文字被 shape 裁掉一半。
+     *   drawBackdrop 的 layerBlock 是库自己的绘制层（和 placeWithLayer 同一棵子树），
+     *   玻璃**连同它采样到的内容**一起缩放，坐标一致，内容不会跑偏。
+     *
+     * ★只能放恒定非 null 的 lambda：链长度一变（null ↔ 非 null）会重建离屏层、留残影。
+     */
+    layerBlock: (androidx.compose.ui.graphics.GraphicsLayerScope.() -> Unit)? = null,
     /** 危险操作（红底红边），对齐 Web 版 .check-go-btn */
     danger: Boolean = false,
     /**
@@ -484,7 +496,7 @@ fun Modifier.liquidGlassSurface(
         //   是又一层离屏。厚度感交给 onDrawSurface 里自绘的内壁反光。
         innerShadow = null,
         exportedBackdrop = exported,
-        layerBlock = null,
+        layerBlock = layerBlock,
         onDrawSurface = {
             // ★玻璃自身的膜：浅色压白，深色压深蓝黑。
             //   iOS 26 的浮层玻璃中心接近清透，存在感来自折射和边缘，不是白雾；
@@ -502,34 +514,30 @@ fun Modifier.liquidGlassSurface(
                 drawRect(color = Color.White.copy(alpha = if (isDark) 0.05f else 0.10f))
             }
 
-            // ══ 内壁反光（2026-11-02「反射再多一点」）══════════════
-            //   真实玻璃除了外沿的镜面高光，还有一圈**从边缘往内衰减**的亮度：
-            //   光在玻璃内部反复反射，贴着侧壁最亮。只靠库的 Highlight（贴外沿一圈）
-            //   会显得单薄，这一层补上"厚度"。
-            //   用 5dp 宽的描边做出"外亮 → 中空 → 底部微亮"的三段渐变，
-            //   光从上方来，所以顶部最亮、底部留一点地面反射。
+            // ══ 内壁反光 ═══════════════════════════════════════════
+            //   ★★2026-12-07 整体压暗（用户：「把按钮胶囊的边缘去掉」）：
+            //   shader 的彩边画在**采样层**（最底下），这两圈白描边正好压在它出现的贴边位置，
+            //   之前顶 0.30 / 贴边 0.52 直接把彩边和按下扫光盖掉了。
+            //   现在只留"从上到下递减"的一点点轮廓暗示，厚度感交给 lens 折射带 + 膜色。
+            //   想加回来就调这里，但记住：边缘任何一道亮线都会盖住彩边。
             val cr = androidx.compose.ui.geometry.CornerRadius(corner.dp.toPx(), corner.dp.toPx())
-            // ★顶部要比底部亮一档（用户问「上顶边为什么没有反射」）：
-            //   光从上方来，玻璃的上沿是**整条漫反射带**，下沿只有地面反光。
-            //   之前顶 0.20 / 底 0.13 差得太小，加上 Highlight 的加法混合把顶部冲白，
-            //   看起来就像"只有下边有光"。现在顶部拉到 0.30，差距才看得出来。
             drawRoundRect(
                 brush = Brush.verticalGradient(
-                    0.00f to Color.White.copy(alpha = if (isDark) 0.18f else 0.30f),
-                    0.22f to Color.White.copy(alpha = if (isDark) 0.05f else 0.09f),
-                    0.72f to Color.White.copy(alpha = if (isDark) 0.015f else 0.025f),
-                    1.00f to Color.White.copy(alpha = if (isDark) 0.07f else 0.11f)
+                    0.00f to Color.White.copy(alpha = if (isDark) 0.05f else 0.07f),
+                    0.22f to Color.White.copy(alpha = if (isDark) 0.02f else 0.025f),
+                    0.72f to Color.White.copy(alpha = if (isDark) 0.01f else 0.01f),
+                    1.00f to Color.White.copy(alpha = if (isDark) 0.03f else 0.04f)
                 ),
                 cornerRadius = cr,
-                // ★1.5dp：一条边就够，粗了就成白环
                 style = Stroke(width = 1.5.dp.toPx())
             )
-            // 最贴边的一条细亮线：玻璃的"切口"。1dp + 顶亮底弱，够定形就行
+            // 最贴边的一条细亮线：玻璃的"切口"
+            //   ★0.52 → 0.06：这条是最外沿，最挡彩边
             drawRoundRect(
                 brush = Brush.verticalGradient(
-                    0.0f to Color.White.copy(alpha = if (isDark) 0.30f else 0.52f),
-                    0.5f to Color.White.copy(alpha = if (isDark) 0.05f else 0.09f),
-                    1.0f to Color.White.copy(alpha = if (isDark) 0.12f else 0.20f)
+                    0.0f to Color.White.copy(alpha = if (isDark) 0.06f else 0.06f),
+                    0.5f to Color.White.copy(alpha = if (isDark) 0.02f else 0.02f),
+                    1.0f to Color.White.copy(alpha = if (isDark) 0.03f else 0.03f)
                 ),
                 cornerRadius = cr,
                 style = Stroke(width = 1.dp.toPx())
@@ -614,12 +622,15 @@ fun Modifier.glassBar(
                 cornerRadius = cr
             )
 
-            // ⑤ 外沿 1dp 细线（顶亮底弱）
+            // ⑤ 外沿细线
+            // ★★2026-12-07 从 0.46 砍到 0.07（浅色）：这条是整条底栏最亮的一圈白边，
+            //   用户原话「把底框的边缘去掉」。它原本是为了让玻璃"浮起来"，
+            //   现在底栏的定形靠下面 ⑤b 那条极淡暗线 + 顶部漫反射带，不需要白框。
             drawRoundRect(
                 brush = Brush.verticalGradient(
-                    0.00f to Color.White.copy(alpha = if (isDark) 0.26f else 0.46f),
-                    0.50f to Color.White.copy(alpha = if (isDark) 0.06f else 0.10f),
-                    1.00f to Color.White.copy(alpha = if (isDark) 0.12f else 0.22f)
+                    0.00f to Color.White.copy(alpha = if (isDark) 0.06f else 0.07f),
+                    0.50f to Color.White.copy(alpha = if (isDark) 0.02f else 0.03f),
+                    1.00f to Color.White.copy(alpha = if (isDark) 0.04f else 0.05f)
                 ),
                 cornerRadius = cr,
                 style = Stroke(width = 1.dp.toPx())

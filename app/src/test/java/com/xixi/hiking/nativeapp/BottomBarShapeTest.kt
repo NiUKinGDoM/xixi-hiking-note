@@ -81,12 +81,14 @@ class BottomBarShapeTest {
     }
 
     @Test
-    fun `按住时整体只放大到 1_06 倍`() {
-        // ★2026-12-04 对齐待办 app：胶囊现在填满整格、贴着底栏内沿，
-        //   1.39 会鼓出底栏压到页面上。1.06 撑到 59dp，上下各留 2dp 呼吸。
+    fun `按住时放大到 1_5417 倍（鼓出底栏上下各 7dp）`() {
+        // ★2026-12-07 定稿：胶囊 48dp、底栏 60dp，要求「鼓出底栏上下各 7dp」
+        //   ⇒ 目标高 74dp ⇒ 74/48 = 1.5417。
+        //   ★缩放必须由 drawBackdrop 的 layerBlock 执行（玻璃连同采样内容一起缩），
+        //     外层 graphicsLayer 只放大外壳、采样坐标不带 ⇒ 图标文字被裁一半。
         val (sx, sy) = pillScale(velocity = 0f, press = 1f, bounce = 1f)
-        assertEquals(1.06f, sx, eps)
-        assertEquals(1.06f, sy, eps)
+        assertEquals(1.5417f, sx, eps)
+        assertEquals(1.5417f, sy, eps)
     }
 
     @Test

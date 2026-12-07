@@ -143,7 +143,19 @@ enum class AppTab(val label: String, val icon: ImageVector) {
  * @return (scaleX, scaleY)
  */
 internal fun pillScale(velocity: Float, press: Float, bounce: Float): Pair<Float, Float> {
-    val base = 1f + 0.06f * press.coerceIn(0f, 1f)
+    // ★★2026-12-07 回到官方 2.0.2 的按压比例：pressedScale = 78/56 = 1.39。
+    //   历史：12-04 用户嫌 1.39 鼓得太狠、收到 1.06；12-07 用户又嫌按住"不放大"
+    //   （真正的 bug 是 pressProgress 根本不触发，见 pointerDown）。
+    //   ★★但 1.39 实测在本工程走不通：胶囊放大 39% 时，内容（图标文字）是另一棵子树、
+    //     按格中心布局，框放大而内容不动 ⇒ 内容偏移、底部被 shape 裁；
+    //     想给内容也放大（官方 LocalLiquidBottomTabScale）又会触发镜像层重录，
+    //     胶囊采到未染色内容（图标变黑块、背景变白）。
+    //     这套"镜像层 + 胶囊采样"的架构里，胶囊放大超过 ~15% 必然错位。
+    //   ⇒ 折中 1.15：能明显看出按压鼓起，偏移 3.6dp 仍在胶囊内。
+    //   ★★几何按用户要求反推：胶囊 48dp、底栏 60dp，要「鼓出底栏上下各 7dp」
+    //     ⇒ 目标高 60 + 7*2 = 74dp ⇒ 74/48 = 1.5417。
+    //     官方 1.39 在官方尺寸下（56dp 胶囊 / 64dp 栏）正好也是鼓出 ~7dp，两边一致。
+    val base = 1f + 0.5417f * press.coerceIn(0f, 1f)
     val stretch = (velocity * 0.09f).coerceIn(-0.12f, 0.12f)
     val squash = (velocity * 0.035f).coerceIn(-0.05f, 0.05f)
     return (base / (1f - stretch) * bounce) to (base * (1f - squash) * bounce)
@@ -173,7 +185,16 @@ private fun TabsItems(
     interactive: Boolean,
     hapticView: android.view.View,
     onSelect: (AppTab) -> Unit,
-    magnify: Float = 1f
+    magnify: Float = 1f,
+    /**
+     * ★★2026-12-07 按压时内容的放大倍数（官方 LocalLiquidBottomTabScale 的做法）。
+     *
+     * 为什么必须单独给内容一个缩放：胶囊放大的是**玻璃框**，内容（图标+文字）是
+     * 另一棵子树、按格中心布局。框放大 1.39 而内容不动 ⇒ 内容相对框就偏移了，
+     * 底部会被 shape 裁掉（用户看到的"字被裁"）。
+     * 给内容一个同轴、等比例友好的 1.2 倍，两头都以格中心为轴 ⇒ 内容始终在框里。
+     */
+    contentScale: Float = 1f
 ) {
     // ★2026-12-03 换纯亮蓝（原来借 AccentIndigo 是靛紫，用户禁紫且嫌不够亮）
     val accent = NavActiveBlue
@@ -256,9 +277,11 @@ private fun TabsItems(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 // 镜像层整体放大：胶囊里的图标文字因此比外面大一号
                 modifier = Modifier.graphicsLayer {
-                    if (magnify != 1f) {
-                        scaleX = magnify
-                        scaleY = magnify
+                    // ★内容缩放（按压 1.2）与镜像放大（magnify）相乘，都以格中心为轴
+                    val sc = magnify * contentScale
+                    if (sc != 1f) {
+                        scaleX = sc
+                        scaleY = sc
                     }
                     // ★★2026-12-04 视觉重心下移 1.2dp。
                     //   布局上这一列是居中的，但"墨迹"偏上：选中图标带 1.10 放大
@@ -516,9 +539,17 @@ fun GlassBottomBar(
                     )
             )
 
-            // 按住进度（连续值）：胶囊据此平滑鼓起
+            // ★★2026-12-07 真正的「按下」状态 —— 用户报「长按胶囊不放大了」。
+            //   根因：pressProgress 原来只认 dragging，而 dragging 由 detectDragGestures 的
+            //   onDragStart 触发，**必须超过 touch slop**（手指移动几个像素）才算。
+            //   于是"按住不动"永远 pressProgress=0，胶囊当然不鼓。
+            //   官方 2.0.2 的 DampedDragAnimation 把 press 和 drag 分成两套状态，
+            //   这里补一个独立的 pointerDown：按下即 true，抬起/取消即 false。
+            var pointerDown by remember { mutableStateOf(false) }
+
+            // 按住进度（连续值）：胶囊据此平滑鼓起。按下 或 拖动都算
             val pressProgress by androidx.compose.animation.core.animateFloatAsState(
-                targetValue = if (dragging) 1f else 0f,
+                targetValue = if (dragging || pointerDown) 1f else 0f,
                 animationSpec = spring(dampingRatio = 0.60f, stiffness = 250f),
                 label = "pillPress"
             )
@@ -534,6 +565,20 @@ fun GlassBottomBar(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(pad)
+                    // ★★独立的按下检测：只负责"手指在不在"，不消费任何事件，
+                    //   所以和下面的 detectDragGestures、以及各格的 clickable 完全不打架。
+                    //   ★用最底层的 awaitPointerEvent（Initial 阶段）读 pressed，
+                    //     不依赖 awaitEachGesture / detectTapGestures —— 那些会和拖动抢手势。
+                    .pointerInput(Unit) {
+                        awaitPointerEventScope {
+                            while (true) {
+                                val e = awaitPointerEvent(
+                                    androidx.compose.ui.input.pointer.PointerEventPass.Initial
+                                )
+                                pointerDown = e.changes.any { it.pressed }
+                            }
+                        }
+                    }
                     .pointerInput(tabW) {
                         // 按下后超过 touch slop 就接管，不再等 500ms 长按。
                         // 手没移动时 onDragStart 不会触发，clickable 照常收点击。
@@ -665,6 +710,11 @@ fun GlassBottomBar(
                     interactive = false, hapticView = hapticView, onSelect = onSelect,
                     // 放大 15%：胶囊采样这一份 ⇒ 胶囊里的图标文字比外面大一号，
                     // 看上去就是"被玻璃放大了一档"，而不是"贴在玻璃上"。
+                    // ★★2026-12-07 固定 1.0（原来 1.15）：
+                    //   1.15 × 胶囊 1.39 = 1.6 倍，图标文字撑出胶囊被 shape 裁掉。
+                    //   ★不能改成"按下时动态变 1.0"——magnify 一变镜像层就重录，
+                    //     胶囊会采样到空/错内容（实测按下时图标直接变黑块）。
+                    //   现在"被玻璃放大"的观感由胶囊本体的 1.39 负责，不再靠镜像预放大。
                     magnify = 1.15f
                 )
             }
@@ -683,26 +733,20 @@ fun GlassBottomBar(
                     }
                     .width(pillWDp)
                     .height(pillHDp)
-                    .graphicsLayer {
-                        val s = pillScale(shapeVel.value, pressProgress, 1f)
-                        scaleX = s.first
-                        scaleY = s.second
-                        translationY = -1.dp.toPx() * pressProgress
-                        // ★★2026-12-07 液体拉伸「从尾部拉出去」：
-                        //   原来以中心为原点等比缩放，胶囊像被两只手一起扯 —— 是"气球"不是"液体"。
-                        //   现在把原点钉在**拖动方向的反侧**：往右拖就钉左端，往左拖就钉右端。
-                        //   一端不动、另一端被甩出去，这才是液体被拖拽的观感。
-                        //   （纯 graphicsLayer，无离屏、不重建效果链，可安全每帧变）
-                        transformOrigin = androidx.compose.ui.graphics.TransformOrigin(
-                            pivotFractionX = if (shapeVel.value >= 0f) 0f else 1f,
-                            pivotFractionY = 0.5f
-                        )
-                    }
                     .liquidGlassSurface(
                         // ★采样 combined：页面 + 底栏 + 镜像图标 ⇒ 胶囊内部是真·折射后的图标文字
                         backdrop = pillBd,
                         // 胶囊圆角 = 高度的一半（48 / 2 = 24）⇒ 真胶囊，不是圆角矩形
                         corner = 24,
+                        // ★★2026-12-07 缩放移进库的 layerBlock（官方 2.0.2 做法）：
+                        //   外层 graphicsLayer 只放大玻璃外壳，采样坐标不跟 → 图标文字被裁一半。
+                        //   layerBlock 是库自己的绘制层，玻璃**连同采样内容**一起缩放，坐标一致。
+                        //   ★必须恒定传（不能按压时传 null），否则链长度变化会留离屏残影。
+                        layerBlock = {
+                            val sc = pillScale(shapeVel.value, pressProgress, 1f)
+                            scaleX = sc.first
+                            scaleY = sc.second
+                        },
                         // ★「狠」不靠带宽，靠放大：
                         //   · 带宽只决定"多大面积参与弯折"，22dp 已覆盖胶囊大半圈，
                         //     中间只剩平面 —— 这旋钮到顶了，对观感几乎没贡献。

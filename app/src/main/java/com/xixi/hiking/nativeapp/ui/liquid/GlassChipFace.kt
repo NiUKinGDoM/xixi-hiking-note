@@ -89,12 +89,15 @@ if (inset > 0f && size.width > inset * 2.5f) {
     val tl = androidx.compose.ui.geometry.Offset(inset, inset)
     val isz = androidx.compose.ui.geometry.Size(w, ih)
     // ① 内层棱：上沿更亮，下沿保持一点（玻璃有朝向）
-    //    ★亮度收到 0.34：原来 0.62 会和外面两道反光叠成三圈白边
+    //   ★★2026-12-07 砍到几乎看不见：用户「按下扫光和边缘彩边被白框挡住了」——
+    //     shader 的彩边在**采样层**（最底下），而这一圈白描边正好画在彩边出现的贴边位置，
+    //     两道白棱（这圈 0.8dp + 外沿 1.5dp）叠上去，彩边就全没了。
+    //     现在只留一丝分层暗示（0.34 → 0.08），厚度感交给膜色和库的 Highlight。
     drawRoundRect(
         brush = androidx.compose.ui.graphics.Brush.verticalGradient(
-            0f to Color.White.copy(alpha = if (isDark) 0.14f else 0.34f),
-            0.45f to Color.White.copy(alpha = if (isDark) 0.04f else 0.09f),
-            1f to Color.White.copy(alpha = if (isDark) 0.06f else 0.15f)
+            0f to Color.White.copy(alpha = if (isDark) 0.05f else 0.08f),
+            0.45f to Color.White.copy(alpha = if (isDark) 0.02f else 0.03f),
+            1f to Color.White.copy(alpha = if (isDark) 0.03f else 0.05f)
         ),
         topLeft = tl,
         size = isz,
@@ -113,21 +116,9 @@ if (inset > 0f && size.width > inset * 2.5f) {
     )
 }
 
-// ══ 外沿的内壁反光（2026-11-02「反射再多一点」）══════════
-//   按钮小，所以只做一圈 2.5dp 的渐变描边：顶部最亮、底部留一点地面反射。
-//   这一笔 + 库的 Highlight（贴最外沿）叠起来，边缘才有"厚玻璃棱"的双层反光。
-val or = androidx.compose.ui.geometry.CornerRadius(
-    if (pill) size.height / 2f else corner.dp.toPx(),
-    if (pill) size.height / 2f else corner.dp.toPx()
-)
-drawRoundRect(
-    brush = androidx.compose.ui.graphics.Brush.verticalGradient(
-        0.00f to Color.White.copy(alpha = if (isDark) 0.14f else 0.26f),
-        0.35f to Color.White.copy(alpha = if (isDark) 0.03f else 0.06f),
-        1.00f to Color.White.copy(alpha = if (isDark) 0.08f else 0.14f)
-    ),
-    cornerRadius = or,
-    // ★1.5dp：小按钮上再厚就成白圈了
-    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.5f * density)
-)
+// ══ 外沿内壁反光 ══════════════════════════════════════════════
+//   ★★2026-12-07 整段撤掉（用户：「把底框和按钮胶囊的边缘去掉」）：
+//   这条 1.5dp 白描边是整块最亮的一圈，正好压在 shader 彩边和按下扫光要露出来的边缘上。
+//   它原本负责"厚玻璃棱"的观感，现在这个活交给：库的 Highlight（贴最外沿）+ 膜色 +
+//   lens 的折射带。想看玻璃厚度就调 highlight 的 alpha / width，别再往边缘加白线。
 }

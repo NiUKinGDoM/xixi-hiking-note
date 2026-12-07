@@ -12,6 +12,10 @@ package com.xixi.hiking.nativeapp.ui.settings
  * 条目写"用户看得见的变化"，不写内部实现。
  */
 val NativeChangelog: List<Pair<String, String>> = listOf(
+    "v1.1.3.4" to
+        "【优化】\n" +
+        "- 底栏胶囊按下按官方做法放大：缩放移进 layerBlock（玻璃连同采样内容一起缩），鼓出底栏上下各 7dp，图标文字不再被裁；顺带去掉胶囊和底栏的白描边\n",
+
     "v1.1.3.3" to
         "【优化】\n" +
         "- 顶栏改回正常模糊（自写的 9 点采样在大半径下会把文字叠成重影）；顺手修了 AGP 9 之后混淆体检的资源误报\n",
