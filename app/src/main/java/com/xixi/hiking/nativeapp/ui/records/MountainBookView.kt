@@ -628,7 +628,7 @@ private fun MtnMergeDialog(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     "连接到另一座山",
-                    fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp, fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier.weight(1f)
                 )

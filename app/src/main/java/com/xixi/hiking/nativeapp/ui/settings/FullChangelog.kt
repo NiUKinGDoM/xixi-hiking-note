@@ -12,6 +12,10 @@ package com.xixi.hiking.nativeapp.ui.settings
  * 条目写"用户看得见的变化"，不写内部实现。
  */
 val NativeChangelog: List<Pair<String, String>> = listOf(
+    "v1.1.3.6" to
+        "【优化】\n" +
+        "- 修复：山册合并弹窗标题字号统一为16sp\n",
+
     "v1.1.3.5" to
         "【优化】\n" +
         "- 修复：更新日志/隐私政策/免责声明弹窗跑到底栏里（Popup 锚点跟着调用点走，改为钉死窗口左上角）；去掉底栏胶囊的磨砂颗粒\n",
