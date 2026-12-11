@@ -12,6 +12,10 @@ package com.xixi.hiking.nativeapp.ui.settings
  * 条目写"用户看得见的变化"，不写内部实现。
  */
 val NativeChangelog: List<Pair<String, String>> = listOf(
+    "v1.1.3.7" to
+        "【优化】\n" +
+        "- 通知权限首次主动申请 + 横幅通知弹窗（小米vivo悬浮）\n",
+
     "v1.1.3.6" to
         "【优化】\n" +
         "- 修复：山册合并弹窗标题字号统一为16sp\n",
