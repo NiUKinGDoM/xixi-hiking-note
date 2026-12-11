@@ -1,8 +1,8 @@
 {
-  "tag": "v1.1.3.6",
-  "version": "1.1.3.6",
-  "apk": "tuxiaoji-v1.1.3.6.apk",
-  "url": "https://github.com/NiUKinGDoM/xixi-hiking-note/releases/download/v1.1.3.6/tuxiaoji-v1.1.3.6.apk",
-  "notes": "【优化】\n- 修复：山册合并弹窗标题字号统一为16sp",
-  "published": "2026-12-08T20:23:30"
+  "tag": "v1.1.3.8",
+  "version": "1.1.3.8",
+  "apk": "tuxiaoji-v1.1.3.8.apk",
+  "url": "https://github.com/NiUKinGDoM/xixi-hiking-note/releases/download/v1.1.3.8/tuxiaoji-v1.1.3.8.apk",
+  "notes": "【优化】\n- 分钟改1进制+长按连发调时间日期+闹钟走系统闹钟通道+自启动引导",
+  "published": "2026-12-11T14:50:56"
 }
