@@ -1,6 +1,7 @@
 package com.xixi.hiking.nativeapp.ui.settings
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.BrightnessAuto
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Palette
@@ -420,6 +421,26 @@ internal fun MiscSection(
                 }
             )
         }
+
+        // ★2026-12-11 用户：「不行的话提醒一下，设置中打开自启动」。
+        //   第三方 App 绕不过厂商自启动限制 —— 给个入口让用户自己加白名单。
+        //   电池优化还开着时标题标红提示，关了就恢复正常色。
+        SettingsItem(
+            icon = Icons.Filled.Schedule,
+            title = if (com.xixi.hiking.nativeapp.data.Autostart.isOptimized(context))
+                "提醒可能不准时" else "提醒准时设置",
+            desc = if (com.xixi.hiking.nativeapp.data.Autostart.isOptimized(context))
+                "点这里关闭电池优化 / 开自启动" else "已允许后台运行，可查看设置",
+            topGap = 10,
+            onClick = { com.xixi.hiking.nativeapp.data.Autostart.open(context) },
+            trailing = {
+                Icon(
+                    Icons.Filled.ChevronRight, null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        )
 
         // ★2026-11-04 用户：「检测更新放到震动反馈下面」——
         //   原来它排在最前面（紧跟照片占用），现在按用户要求挪到开关组的最后。

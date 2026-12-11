@@ -1,6 +1,13 @@
 package com.xixi.hiking.nativeapp.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,6 +30,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -228,9 +236,8 @@ fun GlassDateTimePicker(
                         FieldLabel("分")
                         Stepper(
                             value = minute,
-                            step = 5,
-                            onMinus = { minute = if (minute < 5) 55 else minute - 5 },
-                            onPlus = { minute = if (minute >= 55) 0 else minute + 5 }
+                            onMinus = { minute = if (minute == 0) 59 else minute - 1 },
+                            onPlus = { minute = if (minute == 59) 0 else minute + 1 }
                         )
                     }
                 }
@@ -268,10 +275,18 @@ private fun StepArrow(
     label: String,
     onClick: () -> Unit
 ) {
+    // ★2026-12-11：月份箭头也支持长按连翻（跟时分加减一致）
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    LaunchedEffect(pressed) {
+        if (!pressed) return@LaunchedEffect
+        delay(350L)
+        while (true) { onClick(); delay(120L) }  // 月份翻页比分钟慢一点
+    }
     Box(
         modifier = Modifier
             .glassStatic(corner = 8, flat = true, veil = 0.22f)
-            .safeClickable(onClick = onClick)
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -279,6 +294,39 @@ private fun StepArrow(
             icon, label, tint = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.size(16.dp)
         )
+    }
+}
+
+/**
+ * ★2026-12-11：长按连发的加减按钮。
+ * 短按交给 clickable 触发一次；按住 350ms 后 LaunchedEffect 进入连发（80ms 一次），松手停。
+ */
+@Composable
+private fun RepeatButton(
+    text: String,
+    fontSize: androidx.compose.ui.unit.TextUnit,
+    onClick: () -> Unit,
+    modifier: Modifier
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    LaunchedEffect(pressed) {
+        if (!pressed) return@LaunchedEffect
+        delay(350L)
+        while (true) {
+            onClick()
+            delay(80L)
+        }
+    }
+    Box(
+        modifier = modifier.clickable(
+            interactionSource = interaction,
+            indication = null,
+            onClick = onClick
+        ),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(text, fontSize = fontSize, color = MaterialTheme.colorScheme.onSurface)
     }
 }
 
@@ -296,29 +344,19 @@ private fun Stepper(
             .glassStatic(corner = Radii.INPUT, flat = true, veil = 0.22f),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .safeClickable(onClick = onMinus)
-                .padding(vertical = 8.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text("−", fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)
-        }
+        RepeatButton(
+            "−", 16.sp, onMinus,
+            Modifier.weight(1f).padding(vertical = 8.dp)
+        )
         Text(
             String.format(Locale.US, "%02d", value),
             fontSize = 16.sp, fontWeight = FontWeight.Bold,
             color = Ink
         )
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .safeClickable(onClick = onPlus)
-                .padding(vertical = 8.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text("＋", fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurface)
-        }
+        RepeatButton(
+            "＋", 15.sp, onPlus,
+            Modifier.weight(1f).padding(vertical = 8.dp)
+        )
     }
 }
 

@@ -80,15 +80,25 @@ object PlanAlarm {
 
     private fun schedule(ctx: Context, am: AlarmManager, rc: Int, name: String, at: Long) {
         val pi = pendingIntent(ctx, rc, name) ?: return
+        // ★2026-12-11 用户：「让推送不受自启动限制、照常推送」。
+        //   setAlarmClock 是系统闹钟通道，优先级高于 setAndAllowWhileIdle：
+        //   能穿 Doze 深度休眠，小米/vivo 的省电策略一般也不会拦（当系统闹钟放行），
+        //   且**不需要 SCHEDULE_EXACT_ALARM 权限**。代价是状态栏会显示闹钟图标 ——
+        //   为"到点一定响"值得。失败再逐级退回。
         try {
-            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
-        } catch (e: SecurityException) {
-            // 个别 ROM 会对 setAndAllowWhileIdle 也设限，退回普通 set（可能更不准，但不会崩）
-            Log.w("hiking", "精确闹钟被拒，退回普通 set", e)
+            val info = AlarmManager.AlarmClockInfo(at, pi)
+            am.setAlarmClock(info, pi)
+        } catch (e: Throwable) {
+            Log.w("hiking", "setAlarmClock 失败，退回 setAndAllowWhileIdle", e)
             try {
-                am.set(AlarmManager.RTC_WAKEUP, at, pi)
-            } catch (t: Throwable) {
-                Log.w("hiking", "排闹钟彻底失败", t)
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+            } catch (e2: SecurityException) {
+                Log.w("hiking", "精确闹钟被拒，退回普通 set", e2)
+                try {
+                    am.set(AlarmManager.RTC_WAKEUP, at, pi)
+                } catch (t: Throwable) {
+                    Log.w("hiking", "排闹钟彻底失败", t)
+                }
             }
         }
     }

@@ -225,3 +225,57 @@ object UiPrefs {
         canNotify = Notifier.canPost(ctx)
     }
 }
+
+/**
+ * ★2026-12-11：提醒不准时 / 被自启动限制时，给用户一个跳转入口。
+ *
+ * 第三方 App 没法真正绕过厂商的自启动限制 —— 能做的只有：
+ *   ① 闹钟走 setAlarmClock（系统闹钟通道，已在 PlanAlarm 里做）
+ *   ② 引导用户去系统设置里把本 App 加白名单 / 关电池优化
+ * 厂商设置页没有公开标准，只能按 ROM 常见包名逐个试，全失败就落到应用详情页。
+ */
+object Autostart {
+    /** 系统是否还在对本 App 做电池优化（true = 可能被限制，提醒会不准） */
+    fun isOptimized(ctx: Context): Boolean = try {
+        val pm = ctx.getSystemService(Context.POWER_SERVICE) as? android.os.PowerManager
+        pm != null && !pm.isIgnoringBatteryOptimizations(ctx.packageName)
+    } catch (t: Throwable) {
+        false   // 读不到就当没问题，别吓用户
+    }
+
+    /** 打开厂商自启动 / 电池设置；全失败落到应用详情页 */
+    fun open(ctx: Context) {
+        val roms = listOf(
+            // 小米 / 红米：安全中心 → 自启动管理
+            "com.miui.securitycenter" to "com.miui.permcenter.autostart.AutoStartManagementActivity",
+            // vivo：i管家 → 自启动
+            "com.vivo.abe" to "com.vivo.applicationbehaviormanager.ui.AutoStartManagerActivity",
+            // 华为：手机管家
+            "com.huawei.systemmanager" to "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity",
+            // OPPO / 一加
+            "com.coloros.safecenter" to "com.coloros.safecenter.permission.startup.StartupAppListActivity"
+        )
+        for ((pkg, cls) in roms) {
+            try {
+                val i = android.content.Intent().apply {
+                    setClassName(pkg, cls)
+                    addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                ctx.startActivity(i)
+                return
+            } catch (t: Throwable) {
+                // 这个 ROM 没有，试下一个
+            }
+        }
+        // 兜底：应用详情页（用户能在里面找"电池/自启动"）
+        try {
+            val i = android.content.Intent(
+                android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                android.net.Uri.parse("package:${ctx.packageName}")
+            ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+            ctx.startActivity(i)
+        } catch (t: Throwable) {
+            android.util.Log.w("hiking", "打不开自启动设置", t)
+        }
+    }
+}
