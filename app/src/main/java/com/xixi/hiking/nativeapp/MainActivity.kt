@@ -144,6 +144,7 @@ class MainActivity : ComponentActivity() {
                     }
                     return@HikingTheme
                 }
+                com.xixi.hiking.nativeapp.data.NotificationPermissionGate()
 
                 // ★★三层 backdrop（液态玻璃的地基）：
                 //   ① bg       = 纯背景（渐变 + 光斑），页面里的卡片/按钮采样它 —— 不会互相串内容
@@ -545,6 +546,8 @@ private fun AppRoot(
     // ★启动一次：读界面偏好 + 发当天提醒（对齐 Web 版：计划到期 / 超 30 天没备份）
     LaunchedEffect(Unit) {
         com.xixi.hiking.nativeapp.data.UiPrefs.init(context)
+        // ★2026-12-11：老用户旧渠道是 DEFAULT（不弹横幅），启动时按版本号删旧重建
+        runCatching { com.xixi.hiking.nativeapp.data.Notifier.ensureChannel(context) }
     }
     LaunchedEffect(records.size, plans.size) {
         if (records.isEmpty() && plans.isEmpty()) return@LaunchedEffect

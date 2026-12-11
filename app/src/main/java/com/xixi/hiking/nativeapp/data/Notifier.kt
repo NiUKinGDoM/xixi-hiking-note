@@ -11,6 +11,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
 
 /**
  * ★通知（对齐 Web 版的「计划提醒 / 备份提醒」）
@@ -28,6 +33,11 @@ object Notifier {
     private const val CHANNEL_ID = "xixi_reminders"
     private const val CHANNEL_NAME = "提醒"
     const val KEY_NOTIFY_DAY = "notify_last_day"
+    /** 渠道配置版本号：改了 importance 就 +1，强制删旧渠道重建 */
+    private const val CHANNEL_VERSION = 2
+    private const val KEY_CHANNEL_VERSION = "notify_channel_version"
+    /** 权限弹窗只主动问一次，问过就不再骚扰（拒绝的话设置页还有入口） */
+    internal const val KEY_PERM_ASKED = "notify_perm_asked"
 
     /** 有没有发通知的权限（Android 13+ 需要用户授权） */
     fun canPost(ctx: Context): Boolean =
@@ -38,15 +48,29 @@ object Notifier {
             NotificationManagerCompat.from(ctx).areNotificationsEnabled()
         }
 
-    private fun ensureChannel(ctx: Context) {
+    internal fun ensureChannel(ctx: Context) {
         if (Build.VERSION.SDK_INT < 26) return
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (nm.getNotificationChannel(CHANNEL_ID) != null) return
+        // ★2026-12-11：渠道一旦建成，importance 就再也改不了（Android 硬限制）。
+        //   老用户手机上还是旧版 DEFAULT 渠道（只进通知栏不弹横幅）——
+        //   用 CHANNEL_VERSION 做标记，版本变了就删旧渠道重建，横幅才会生效。
+        val old = nm.getNotificationChannel(CHANNEL_ID)
+        if (old != null) {
+            if (Prefs.getInt(ctx, KEY_CHANNEL_VERSION, 0) >= CHANNEL_VERSION) return
+            nm.deleteNotificationChannel(CHANNEL_ID)
+        }
+        Prefs.setInt(ctx, KEY_CHANNEL_VERSION, CHANNEL_VERSION)
         nm.createNotificationChannel(
             NotificationChannel(
-                CHANNEL_ID, CHANNEL_NAME, NotificationManager.IMPORTANCE_DEFAULT
+                CHANNEL_ID, CHANNEL_NAME, NotificationManager.IMPORTANCE_HIGH
             ).apply {
                 description = "计划到期与备份提醒"
+                // ★2026-12-11 用户：「手机上的通知弹窗也得做出来」。
+                //   IMPORTANCE_DEFAULT 只进通知栏、不弹横幅；HIGH 才是 heads-up 悬浮通知，
+                //   小米/vivo 上才会以横幅形式浮在屏幕上（厂商叫"灵动岛/焦点通知"的那层，
+                //   标准渠道能拿到的就是 heads-up）。锁屏也显示，免得手机放兜里看不到。
+                setShowBadge(true)
+                lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
                 // ★★2026-12-04 补震动：原来渠道用 IMPORTANCE_DEFAULT 但没开震动，
                 //   通知只有声音、手机不震 —— 用户说"该有的通知震动完整加上"。
                 //   .enableVibration(true) 让渠道本身允许震动（用户仍可在系统设置里关）；
@@ -122,7 +146,11 @@ object Notifier {
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setAutoCancel(true)
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            // ★2026-12-11：HIGH 才弹 heads-up 横幅（DEFAULT 只进通知栏，看不见）。
+            //   类别设 REMINDER，让小米/vivo 按"提醒"归类、允许悬浮显示。
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             // ★2026-12-04：Android 8 以下没有渠道概念，震动要靠这里设；
             //   Android 8+ 以渠道为准，这里设了也不冲突。
             .setVibrate(longArrayOf(0, 300))
@@ -144,6 +172,32 @@ object Notifier {
             NotificationManagerCompat.from(ctx).notify(id, n)
         } catch (t: Throwable) {
             android.util.Log.w("hiking", "通知发送失败", t)
+        }
+    }
+}
+
+/**
+ * ★2026-12-11：首次进 App 主动弹通知权限（Android 13+）。
+ * 之前只在设置页藏了一行「通知权限未开启」，用户根本不会去点 ——
+ * 表现就是"装了 App 从来没弹过权限、通知永远不来"。
+ * 只问一次：问过（无论同意/拒绝）就写标记，不再骚扰；拒绝后设置页那行仍可手动开。
+ */
+@Composable
+fun NotificationPermissionGate() {
+    val ctx = LocalContext.current
+    val launcher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        UiPrefs.canNotify = Notifier.canPost(ctx)
+        if (granted) runCatching { Notifier.ensureChannel(ctx) }
+    }
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            !Prefs.getBool(ctx, Notifier.KEY_PERM_ASKED, false) &&
+            !Notifier.canPost(ctx)
+        ) {
+            Prefs.setBool(ctx, Notifier.KEY_PERM_ASKED, true)
+            launcher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
         }
     }
 }
