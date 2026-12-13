@@ -52,7 +52,7 @@ FEATURES = [
     ("概览", "热力图点某天看当天记录", "showHeatmapDayDetail", ["DayRequest", "DayRecordRow"], "same", ""),
     ("概览", "年度回顾", "openYearReview", ["YearReviewDialog"], "same", ""),
     ("概览", "年度回顾「和去年比」", "和去年比", ["和去年比"], "same", ""),
-    ("概览", "备份提醒卡（超 30 天）", "backupHintGo", ["30 天未备份"], "same", ""),
+    ("概览", "备份提醒卡（超 30 天）", "backupHintGo", ["已经超过 30 天没备份了"], "same", ""),
     ("概览", "未备份时的引导卡", "guideOverview", ["KEY_GUIDE_OVERVIEW"], "same", ""),
 
     # ── 记录 ──────────────────────────────────────────────
@@ -68,7 +68,7 @@ FEATURES = [
     ("记录", "首条记录庆祝提示", "showFirstRecordTip", [], "miss", "web 记下第一条会弹「第一笔已记下」并撒彩屑，原生没有"),
     ("记录", "山册（按山聚合卡片）", "山册", ["MountainBookView"], "same", ""),
     ("记录", "山册：连接同一座山", "openMtnMergeDialog", ["MtnMerge"], "same", ""),
-    ("记录", "山册：整卡改名", "showEditTitleModal", ["合并后用这个名字"], "same", ""),
+    ("记录", "山册：整卡改名", "showEditTitleModal", ["改名 / 再连一座"], "same", ""),
     ("记录", "照片灯箱（预览态）", "openPhotoLightbox", ["PhotoLightbox"], "same", "预览只有保存到相册"),
     ("记录", "灯箱删除照片（编辑态）", "lb-delete", ["onDelete"], "same", ""),
     ("记录", "灯箱左右滑动 / 缩放", "lbStep", ["detectTransformGestures"], "same", ""),

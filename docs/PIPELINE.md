@@ -3,7 +3,7 @@
 > 这份文件的目的只有一个：**半年后回来，不用重新摸索一遍**。
 > 每次改了流程（换了 JDK、换了签名、发了新版）就往这里补一句，别只记在脑子里。
 >
-> 最后更新：2026-11-05（v1.0.9.11）
+> 最后更新：2026-12-11（v1.1.3.8）
 
 ---
 
@@ -55,7 +55,7 @@ bash tools/doctor.sh --with-lint   # 额外跑 Android Lint（约 2 分钟）
 | 脚本 | 干什么 | 什么时候用 |
 |---|---|---|
 | `tools/doctor.sh` | 一键体检（静态，10 秒） | 每次改完 |
-| `tools/gate.sh` | 完整门禁（编译 + 106 项测试 + Lint） | 发版前 |
+| `tools/gate.sh` | 完整门禁（编译 + 147 项测试 + Lint） | 发版前 |
 | `tools/release.py` | 升版本→门禁→打包→体检→拷桌面 | 发版 |
 | `tools/crashscan.py` | 崩溃点扫描（`!!` / 下标 / 转型 / 日期解析） | 体检里自动跑 |
 | `tools/smellscan.py` | 气味扫描（组合期写 state / 主线程 IO / Lazy 缺 key） | 体检里自动跑 |
@@ -78,7 +78,7 @@ bash tools/doctor.sh --with-lint   # 额外跑 Android Lint（约 2 分钟）
 ①e 崩溃点扫描             HIGH 必须为 0
 ①f 代码气味扫描           先自检规则，再扫 ERROR=0
 ①g Android Lint           error 必须为 0（抓到过 Android 7~9 分享卡必崩）
-②  全量单测               106 项（含截图 / 点击冒烟 / 压测 / 备份往返）
+②  全量单测               147 项（含截图 / 点击冒烟 / 压测 / 备份往返）
 ③  汇总
 ```
 
@@ -170,9 +170,9 @@ GitHub 的 pre-release 正好是这个语义：
 
 ```bash
 python tools/ghrelease.py upload \
-  --tag v1.0.9.11 \
-  --apk "C:/Users/NIU-XC/Desktop/XiXi原生版-v1.0.9.11-xxx.apk" \
-  --name "原生版 v1.0.9.11" \
+  --tag v1.1.3.8 \
+  --apk "C:/Users/NIU-XC/Desktop/XiXi原生版-v1.1.3.8-xxx.apk" \
+  --name "原生版 v1.1.3.8" \
   --notes-file docs/notes-1.0.9.11.md       # 可选，会显示在更新弹窗里
 ```
 
@@ -183,7 +183,7 @@ python tools/ghrelease.py upload \
 ### 验证完转正
 
 ```bash
-python tools/ghrelease.py promote v1.0.9.11
+python tools/ghrelease.py promote v1.1.3.8
 ```
 
 资产不重传，只改标记 → 默认通道的人立刻能收到。
@@ -192,8 +192,8 @@ python tools/ghrelease.py promote v1.0.9.11
 
 ```bash
 python tools/ghrelease.py list               # 看每条的通道状态
-python tools/ghrelease.py demote v1.0.9.11   # 退回测试版
-python tools/ghrelease.py delete v1.0.9.11 --yes
+python tools/ghrelease.py demote v1.1.3.8   # 退回测试版
+python tools/ghrelease.py delete v1.1.3.8 --yes
 ```
 
 > 仓库是 **web 版那个**（`NiUKinGDoM/xixi-hiking`）。App 的更新检查按
@@ -293,6 +293,14 @@ App 内也有：「设置 → 诊断报告 → 分享」，含最近 20 步操�
 | 分享卡旧机崩 | Android 7~9 点分享闪退 | `0xFFFFFFFF` 被推成 Long → 调了 API 29 的重载 |
 | 混淆后堆栈不可读 | `a.a.a(SourceFile:42)` | 没加 `-keepattributes SourceFile,LineNumberTable` |
 | 混淆删资源 | 分享底图/收款码空白 | 需要 `obfcheck` 检查 `reachable=true` |
+| 顶栏渐进模糊 | 下方文字散开成重影 | 9 点采样近似高斯，半径 22dp 等于把文字叠 8 份；已回滚成库自带 blur，**别再试 shader 模糊** |
+| AGSL uniform 动画 | 想让 shader 参数随 presses 变就掉帧 | 库把 shader 封进 internal `RuntimeShaderEffect`，拿不到引用；参数全静态，动态效果走 `graphicsLayer` |
+| 长按连发踩坑 | `forEachGesture/awaitFirstDown` 编译不过 | 当前 Compose 版本这些 API unresolved、`withTimeout` 在 restricted suspend scope 不能用 ⇒ 用 `interactionSource + collectIsPressedAsState + LaunchedEffect`（见 `RepeatButton`） |
+| 通知渠道不弹横幅 | 只进通知栏不悬浮 | 渠道 `IMPORTANCE_DEFAULT` 建成就改不了 importance ⇒ `CHANNEL_VERSION` 版本号 + 删旧渠道重建；首次启动要主动申请权限 |
+| 提醒被 ROM 拦 | 计划到点不响 | 用 `setAlarmClock` 系统闹钟通道（穿 Doze/省电，免权限），加设置页自启动引导；第三方 App 无法真正绕过厂商限制 |
+| 弹窗压底栏 | 更新日志/隐私/免责弹窗跑到屏幕底 | `Popup(TopStart)` 锚点跟着调用点走，这三个声明在设置页底部；改用 `PopupPositionProvider` 固定返回 `(0,0)` |
+| 临时目录刷基线卡死 | `--rerun-tasks` 全量重编挂住 | 刷基线别加 `--rerun-tasks`；强杀 gradle 会留 `test-results/binary/in-progress-*.bin`，先删干净再跑 |
+| 官网 version.json 看似没更新 | push 成功后查还是旧版 | CF Pages 部署有延迟，隔十几秒再查；别急着判失败反复 push |
 
 ---
 
@@ -303,7 +311,7 @@ App 内也有：「设置 → 诊断报告 → 分享」，含最近 20 步操�
 - `README.md` —— 项目简介
 - `构建说明-ANDROID.md` —— 早期构建笔记（历史参考）
 
-## 6. 检查更新链路（2026-11 重构，改之前先读这节）
+## 12. 检查更新链路（2026-11 重构，改之前先读这节）
 
 以前 App 直接查 `api.github.com/repos/.../releases`，**国内基本不通** ——
 本机实测 curl 直连三次全是 1 毫秒断连（`HTTP=000`），只有挂代理才通。
@@ -342,7 +350,7 @@ App 内也有：「设置 → 诊断报告 → 分享」，含最近 20 步操�
 - 换镜像时沿用同一份 `.part`：同一 release 的同一 APK 各镜像字节一致，
   拼坏也会被签名校验挡住
 
-## 7. 代码规模守卫（sizeguard.py）
+## 13. 代码规模守卫（sizeguard.py）
 
 单文件：**> 1500 行 ERROR（门禁红），> 800 行 WARN**。
 
@@ -351,7 +359,7 @@ App 内也有：「设置 → 诊断报告 → 分享」，含最近 20 步操�
 
 目标只有一个：**不许再出现 1700 行的单文件**（`SettingsScreen` 曾经一个函数 1260 行）。
 
-## 8. 字体（不要随手子集化）
+## 14. 字体（不要随手子集化）
 
 `app_serif_regular.ttf` / `app_serif_bold.ttf` 各 3.35MB，是**全站正文**的宋体字形。
 
@@ -366,7 +374,7 @@ App 内也有：「设置 → 诊断报告 → 分享」，含最近 20 步操�
 - 缺字时 Android 会回退系统字体，不会出豆腐块
 - 原件会备份到 `_backup_fonts/`，要还原直接拷回去
 
-## 9. 设置页结构（2026-11 拆分）
+## 15. 设置页结构（2026-11 拆分）
 
 `SettingsScreen.kt` 曾是一个 1746 行的文件、其中单个 `@Composable` 函数 1260 行。
 现在 815 行，四个分组各自独立：
@@ -387,7 +395,29 @@ App 内也有：「设置 → 诊断报告 → 分享」，含最近 20 步操�
 > 拆出去的函数一律**无状态**：不持有 `remember`、不读写 `Prefs`、不碰 `context`。
 > 状态留在父级，否则切页再回来状态会被重建（填一半的配置全丢）。
 
-## 10. 视觉基线（2026-11-12 新增，Web 版有 133 项 E2E 基线，这里是原生版的对位）
+## 16. 通知 / 提醒的实现约束（2026-12 新增）
+
+三条独立链路，别混：
+
+| 链路 | 触发 | 实现 | 关键点 |
+|---|---|---|---|
+| 打开 App 提醒 | MainActivity 启动 | `Notifier.dailyReminders()` | 一天最多一次，`KEY_NOTIFY_DAY` 去重 |
+| 到点闹钟 | 计划当天 08:00 | `PlanAlarm` → `setAlarmClock` | 系统闹钟通道，穿 Doze/省电；开机由 `BootReceiver` 重排 |
+| 横幅通知 | 上面两条发出 | `Notifier.post()` | `IMPORTANCE_HIGH` 渠道，首次启动主动申请权限 |
+
+**通知权限**（Android 13+）：
+- `NotificationPermissionGate()` 在首次进 App（法律同意后）主动弹，Prefs `KEY_PERM_ASKED` 只问一次；拒绝后设置页那行仍可手动开。
+- 渠道 importance 建成后**系统不许改**。`CHANNEL_VERSION` 变了就删旧渠道重建，老用户启动时也调 `ensureChannel`。
+
+**闹钟**：`setAlarmClock` 优先级最高、不需要 `SCHEDULE_EXACT_ALARM`，代价是状态栏有闹钟图标；
+失败逐级退回 `setAndAllowWhileIdle` → `set`。第三方 App **无法真正绕过厂商自启动限制**，
+`Autostart.open()` 按 ROM 包名跳设置页（小米/vivo/华为/OPPO），让用户自己加白名单。
+
+**日期时间选择器**：分钟 1 进制（0↔59）；`RepeatButton`（`interactionSource` + `LaunchedEffect`）
+短按一次、按住 350ms 后 80ms 连发；月份箭头 120ms 连翻。
+不要改用 `pointerInput` 里的 `forEachGesture/awaitFirstDown`（当前 Compose 版本 unresolved）。
+
+## 17. 视觉基线（2026-11-12 新增，Web 版有 133 项 E2E 基线，这里是原生版的对位）
 
 `UiSnapshotTest` 原来只把 43 张截图**生成**到 `build/ui-shots`，**不比对** ——
 也就是说改一个弹窗的字号，没有任何东西能告诉你另外 11 个有没有被带歪。
