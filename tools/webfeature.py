@@ -40,13 +40,16 @@ WEB = r"C:/Users/NIU-XC/Desktop/buddy/2026-08-07-13-58-04/hiking-app3/www"
 
 # (分组, 功能, web 侧证据, 原生关键字, 状态, 说明)
 # 原生关键字写成列表：全部命中才算"有"；空列表表示"没做/不该有"
+# ★2026-12-19 教训：状态为 miss 的条目也别填空证据表——空列表会让下面的哨兵
+#   （miss + 证据全命中 → 报"已补上"）永远发现不了"后来补上了"。
+#   现已把里程碑庆祝/首条记录庆祝/同步状态三条从 miss 更正为 same + 真实证据。
 FEATURES = [
     # ── 概览 ──────────────────────────────────────────────
     ("概览", "四张统计卡（里程/海拔/座数/时长）", "overview 统计区", ["总里程", "累计"], "same", ""),
     ("概览", "里程碑卡（17 档进度）", "showMilestoneSummary", ["里程碑"], "same", ""),
     ("概览", "里程碑一览弹窗", "showMilestoneList", ["MilestoneListDialog"], "same", ""),
-    ("概览", "里程碑达成庆祝（彩屑 + 提示）", "showMilestoneCelebration", [], "miss",
-     "原生只在「计划完成转记录」撒彩屑；里程碑达成时没有任何反馈"),
+    ("概览", "里程碑达成庆祝（彩屑 + 提示）", "showMilestoneCelebration", ["milestone_done", "达成："], "same",
+     "2026-11-05 已实现（MainActivity 里程碑基线比对 + 撒彩屑 + 「达成：xxx」）；此前判 miss 是证据表漏填"),
     ("概览", "热力图（按月/日，色阶）", "app-data-heatmap.js", ["热力图"], "same", ""),
     ("概览", "热力图年月选择器", "openHmYmPicker", ["PickerRequest"], "same", "选年不关、选月才关"),
     ("概览", "热力图点某天看当天记录", "showHeatmapDayDetail", ["DayRequest", "DayRecordRow"], "same", ""),
@@ -65,7 +68,8 @@ FEATURES = [
     ("记录", "编辑记录（含照片）", "app-data-detail.js", ["RecordEditDialog"], "same", ""),
     ("记录", "删除二次确认", "showDeleteConfirmModal", ["删除记录"], "same", ""),
     ("记录", "全局搜索（滚动才出现）", "globalSearchBar", ["GlobalSearchBar"], "same", ""),
-    ("记录", "首条记录庆祝提示", "showFirstRecordTip", [], "miss", "web 记下第一条会弹「第一笔已记下」并撒彩屑，原生没有"),
+    ("记录", "首条记录庆祝提示", "showFirstRecordTip", ["first_record_done", "第一笔已记下"], "same",
+     "2026-11-05 已实现（首条记录撒彩屑 + 「第一笔已记下」，示例数据不算）；此前判 miss 是证据表漏填"),
     ("记录", "山册（按山聚合卡片）", "山册", ["MountainBookView"], "same", ""),
     ("记录", "山册：连接同一座山", "openMtnMergeDialog", ["MtnMerge"], "same", ""),
     ("记录", "山册：整卡改名", "showEditTitleModal", ["改名 / 再连一座"], "same", ""),
@@ -92,8 +96,8 @@ FEATURES = [
     ("设置", "本地备份恢复 / 删除", "restoreFromFile", ["LocalBackupsDialog"], "same", ""),
     ("设置", "云端备份列表（只留 2 份）", "showManageBackupsModal 云端", ["CloudBackupsDialog", "pruneOldBackups"], "same", ""),
     ("设置", "网盘绑定 / 解绑 / 测试连接", "openSyncBindModal", ["SyncConfigDialog"], "same", ""),
-    ("设置", "同步状态（上次同步时间/连接结果）", "showSyncStatusModal", [], "miss",
-     "web 有独立的「同步状态」弹窗，显示上次同步时间与连接结果；原生只有操作后的一条 toast"),
+    ("设置", "同步状态（上次同步时间/连接结果）", "showSyncStatusModal", ["KEY_SYNC_LAST_AT", "showSyncStatus"], "same",
+     "2026-11-05 已实现（设置页「同步状态」弹窗，显示上次时间/动作/结果）；入口并入「自动同步」栏；此前判 miss 是证据表漏填"),
     ("设置", "同步教程演示", "showSyncDemoModal", [], "n/a",
      "web 给第一次绑定的人看图文步骤；原生用「去导入/云端」引导卡代替，不做图文教程"),
     ("设置", "数据管理说明", "showDataInfoModal", ["数据管理说明"], "same", "原生单按钮"),

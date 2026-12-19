@@ -1,5 +1,6 @@
 package com.xixi.hiking.nativeapp.ui.liquid
 
+import com.xixi.hiking.nativeapp.ui.theme.C
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.dp
@@ -40,8 +41,8 @@ val a = when {
 // 本体：上亮下暗 = 有厚度
 drawRect(
     brush = androidx.compose.ui.graphics.Brush.verticalGradient(
-        0f to (if (isDark) Color(0xFF3A4A66) else Color.White).copy(alpha = a + 0.06f),
-        0.5f to (if (isDark) Color(0xFF3A4A66) else Color.White).copy(alpha = a),
+        0f to (if (isDark) C.glassHiDark else Color.White).copy(alpha = a + 0.06f),
+        0.5f to (if (isDark) C.glassHiDark else Color.White).copy(alpha = a),
         1f to (if (isDark) Color(0xFF223047) else Color(0xFFDDE6F5)).copy(alpha = a + 0.04f)
     )
 )

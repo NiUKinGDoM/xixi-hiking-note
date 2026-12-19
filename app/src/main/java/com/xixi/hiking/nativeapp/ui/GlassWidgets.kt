@@ -1,5 +1,6 @@
 package com.xixi.hiking.nativeapp.ui
 
+import com.xixi.hiking.nativeapp.ui.theme.C
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -72,7 +73,7 @@ fun GlassTextField(
 ) {
     val isDark = LocalIsDark.current
     val bg = if (isDark) Color(0xFF1A2436).copy(alpha = 0.88f) else Color.White.copy(alpha = 0.90f)
-    val line = if (isDark) Color.White.copy(alpha = 0.10f) else Color(0xFFE2E8F0)
+    val line = if (isDark) Color.White.copy(alpha = 0.10f) else C.slate200
 
     Box(
         modifier = modifier
@@ -245,8 +246,8 @@ fun GlassConfirm(
                             fontWeight = if (danger) FontWeight.Bold else FontWeight.SemiBold,
                             color = when {
                                 // 淡红底 ⇒ 红字（Web .check-go-btn 的 #b91c1c / 深 #fecaca）
-                                danger -> if (LocalIsDark.current) Color(0xFFFECACA) else Color(0xFFB91C1C)
-                                positive -> if (LocalIsDark.current) Color(0xFF6EE7A8) else Color(0xFF15803D)
+                                danger -> if (LocalIsDark.current) C.red200 else C.red700
+                                positive -> if (LocalIsDark.current) C.emerald300 else C.green700
                                 else -> Ink
                             }
                         )
@@ -350,7 +351,7 @@ fun DialogTitle(text: String, icon: androidx.compose.ui.graphics.vector.ImageVec
         if (icon != null) {
             Icon(
                 icon, null,
-                tint = if (isDark) Color(0xFFA5B4FC) else Color(0xFF4F46E5),
+                tint = if (isDark) C.indigo300 else C.indigo600,
                 modifier = Modifier.size(18.dp)
             )
             Spacer(Modifier.width(7.dp))
@@ -359,7 +360,7 @@ fun DialogTitle(text: String, icon: androidx.compose.ui.graphics.vector.ImageVec
             text,
             fontSize = 18.sp,
             fontWeight = FontWeight.Black,
-            color = if (isDark) Color(0xFFF3F4F6) else Color(0xFF0F172A)
+            color = if (isDark) C.gray100 else C.slate900
         )
     }
 }
@@ -373,7 +374,7 @@ fun DialogMessage(text: String, modifier: Modifier = Modifier) {
         modifier = modifier,
         fontSize = 14.sp,
         lineHeight = 21.sp,
-        color = if (isDark) Color(0xFFD1D5DB) else Color(0xFF1F2937)
+        color = if (isDark) Color(0xFFD1D5DB) else C.gray800
     )
 }
 

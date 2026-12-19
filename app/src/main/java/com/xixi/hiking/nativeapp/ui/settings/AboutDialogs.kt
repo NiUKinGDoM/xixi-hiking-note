@@ -1,5 +1,6 @@
 package com.xixi.hiking.nativeapp.ui.settings
 
+import com.xixi.hiking.nativeapp.ui.theme.C
 import com.xixi.hiking.nativeapp.R
 import com.xixi.hiking.nativeapp.ui.safeClickable
 import androidx.compose.foundation.Image
@@ -113,7 +114,7 @@ private fun Clause(icon: ImageVector, title: String, body: String) {
             // Web: .dmi-body 12px / line-height 1.6 / #1e293b（深 #a3b1c6）
             fontSize = 12.sp,
             lineHeight = 19.sp,
-            color = if (LocalIsDark.current) Color(0xFFA3B1C6) else Color(0xFF1E293B)
+            color = if (LocalIsDark.current) C.slateTextDark else C.slate800
         )
     }
 }
@@ -137,14 +138,14 @@ fun LegalClauseCard(
             // Web: rgba(148,163,184,0.10) / 深色 white 0.06
             .background(
                 if (isDark) Color.White.copy(alpha = 0.06f)
-                else Color(0xFF94A3B8).copy(alpha = 0.10f)
+                else C.slate400.copy(alpha = 0.10f)
             )
             .padding(horizontal = 10.dp, vertical = 9.dp)
     ) {
         Icon(
             icon, null,
             // Web: .dmi-ic 15px #4f46e5 / 深色 #818cf8
-            tint = if (isDark) Color(0xFF818CF8) else Color(0xFF4F46E5),
+            tint = if (isDark) C.indigo400 else C.indigo600,
             modifier = Modifier.padding(top = 1.dp).size(15.dp)
         )
         Spacer(Modifier.width(9.dp))
@@ -154,7 +155,7 @@ fun LegalClauseCard(
                 // Web: .dmi-title 13px / 600 / #0f172a（深 #e5e7eb）
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = if (isDark) Color(0xFFE5E7EB) else Color(0xFF0F172A),
+                color = if (isDark) Color(0xFFE5E7EB) else C.slate900,
                 modifier = Modifier.padding(bottom = 2.dp)
             )
             body()
@@ -182,7 +183,7 @@ private fun DocDialog(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     icon, null,
-                    tint = if (isDark) Color(0xFF818CF8) else Color(0xFF4F46E5),
+                    tint = if (isDark) C.indigo400 else C.indigo600,
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(Modifier.width(8.dp))
@@ -801,7 +802,7 @@ fun UpdateAvailableDialog(
                     Box(
                         Modifier
                             .clip(androidx.compose.foundation.shape.RoundedCornerShape(6.dp))
-                            .background(Color(0xFFF59E0B).copy(alpha = 0.18f))
+                            .background(C.amber500.copy(alpha = 0.18f))
                             .padding(horizontal = 6.dp, vertical = 2.dp)
                     ) {
                         Text(

@@ -11,6 +11,7 @@ package com.xixi.hiking.nativeapp.ui.liquid
 //  （离屏层、阴影、裁剪方式、缩放链），绝不用降低玻璃效果来换。
 // ══════════════════════════════════════════════════════════════════
 
+import com.xixi.hiking.nativeapp.ui.theme.C
 import android.os.Build
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animate
@@ -882,13 +883,13 @@ fun Modifier.glassStatic(
                             //   background: rgba(239,68,68,0.85); border: rgba(239,68,68,0.95); color: #fff
                             drawRoundRect(
                                 color = if (isDark) DangerRed.copy(alpha = 0.90f)
-                                else Color(0xFFEF4444).copy(alpha = 0.85f),
+                                else C.red500.copy(alpha = 0.85f),
                                 cornerRadius = cr
                             )
                         } else if (danger) {
                             // 行内危险：极淡红底（Web `.check-go-btn` = rgba(254,226,226,0.08) + 0.9 红边）
                             drawRoundRect(
-                                color = if (isDark) Color(0xFF460F14).copy(alpha = 0.20f)
+                                color = if (isDark) C.dangerBgDark.copy(alpha = 0.20f)
                                 else Color(0xFFFEE2E2).copy(alpha = 0.45f),
                                 cornerRadius = cr
                             )
@@ -927,14 +928,14 @@ fun Modifier.glassStatic(
                         //   现在给到 0.20（浅）/ 0.22（深），仍是 1dp 细线、不抢戏，但边界清清楚楚。
                         drawRoundRect(
                             color = when {
-                                solidDanger -> Color(0xFFEF4444).copy(alpha = 0.95f)
-                                danger && isDark -> Color(0xFFF87171).copy(alpha = 0.90f)
+                                solidDanger -> C.red500.copy(alpha = 0.95f)
+                                danger && isDark -> C.red400.copy(alpha = 0.90f)
                                 danger -> DangerRed.copy(alpha = 0.90f)
                                 positive && isDark -> Color(0xFF4ADE80).copy(alpha = 0.55f)
                                 positive -> Color(0xFF16A34A).copy(alpha = 0.50f)
                                 // ★2026-11-04 第二次加深（用户：「边框颜色可以再深一点」）
                                 isDark -> Color.White.copy(alpha = 0.34f)
-                                else -> Color(0xFF0F172A).copy(alpha = 0.30f)
+                                else -> C.slate900.copy(alpha = 0.30f)
                             },
                             cornerRadius = cr,
                             style = Stroke(width = 1.dp.toPx())
@@ -1285,7 +1286,7 @@ private fun Modifier.chipStaticGlass(
             strong -> 0.12f
             else -> 0.10f
         } * (if (enabled) 1f else 0.6f)
-        val topCol = if (dark) Color(0xFF3A4A66) else Color.White
+        val topCol = if (dark) C.glassHiDark else Color.White
         val botCol = if (dark) Color(0xFF223047) else Color(0xFFDDE6F5)
         // 胶囊时圆角按高度一半算，否则描边会超出实际轮廓
         val rPx = if (pill) h / 2f else corner.dp.toPx()

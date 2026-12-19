@@ -1,5 +1,6 @@
 package com.xixi.hiking.nativeapp.ui.settings
 
+import com.xixi.hiking.nativeapp.ui.theme.C
 import com.xixi.hiking.nativeapp.ui.safeClickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -105,7 +106,7 @@ fun PhotoUsageDialog(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     Icons.Filled.PhotoLibrary, null,
-                    tint = if (isDark) Color(0xFF818CF8) else Color(0xFF4F46E5),
+                    tint = if (isDark) C.indigo400 else C.indigo600,
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(Modifier.width(8.dp))
@@ -135,13 +136,13 @@ fun PhotoUsageDialog(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(16.dp))
                         .background(
-                            if (isDark) Color(0xFF334155).copy(alpha = 0.55f)
-                            else Color(0xFF94A3B8).copy(alpha = 0.12f)
+                            if (isDark) C.slate700.copy(alpha = 0.55f)
+                            else C.slate400.copy(alpha = 0.12f)
                         )
                         .border(
                             1.dp,
-                            if (isDark) Color(0xFF94A3B8).copy(alpha = 0.20f)
-                            else Color(0xFF64748B).copy(alpha = 0.22f),
+                            if (isDark) C.slate400.copy(alpha = 0.20f)
+                            else C.slate500.copy(alpha = 0.22f),
                             RoundedCornerShape(16.dp)
                         )
                         .padding(horizontal = 16.dp, vertical = 14.dp)
@@ -151,21 +152,21 @@ fun PhotoUsageDialog(
                             Text(
                                 numText,
                                 fontSize = 28.sp, fontWeight = FontWeight.ExtraBold,
-                                color = if (isDark) Color(0xFFF1F5F9) else Color(0xFF1F2937)
+                                color = if (isDark) C.slate100 else C.gray800
                             )
                             Spacer(Modifier.width(4.dp))
                             Text(
                                 unitText,
                                 fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
-                                color = if (isDark) Color(0xFFF1F5F9).copy(alpha = 0.75f)
-                                else Color(0xFF1F2937).copy(alpha = 0.75f),
+                                color = if (isDark) C.slate100.copy(alpha = 0.75f)
+                                else C.gray800.copy(alpha = 0.75f),
                                 modifier = Modifier.padding(bottom = 3.dp)
                             )
                         }
                         Text(
                             "共 ${u.dbCount} 张",
                             fontSize = 12.sp,
-                            color = if (isDark) Color(0xFF8B9AB0) else Color(0xFF334155)
+                            color = if (isDark) Color(0xFF8B9AB0) else C.slate700
                         )
                     }
                     Spacer(Modifier.height(12.dp))
@@ -176,8 +177,8 @@ fun PhotoUsageDialog(
                             .height(7.dp)
                             .clip(RoundedCornerShape(99.dp))
                             .background(
-                                if (isDark) Color(0xFF94A3B8).copy(alpha = 0.22f)
-                                else Color(0xFF64748B).copy(alpha = 0.18f)
+                                if (isDark) C.slate400.copy(alpha = 0.22f)
+                                else C.slate500.copy(alpha = 0.18f)
                             )
                     ) {
                         Box(
@@ -189,9 +190,9 @@ fun PhotoUsageDialog(
                                 .clip(RoundedCornerShape(99.dp))
                                 .background(
                                     if (over) Brush.horizontalGradient(
-                                        listOf(Color(0xFFF87171), DangerRed)
+                                        listOf(C.red400, DangerRed)
                                     ) else Brush.horizontalGradient(
-                                        listOf(Color(0xFF34D399), Color(0xFF10B981))
+                                        listOf(Color(0xFF34D399), C.emerald500)
                                     )
                                 )
                         )
@@ -211,7 +212,7 @@ fun PhotoUsageDialog(
                             )
                             .border(
                                 1.dp,
-                                if (isDark) Color(0xFFF87171).copy(alpha = 0.45f)
+                                if (isDark) C.red400.copy(alpha = 0.45f)
                                 else DangerRed.copy(alpha = 0.35f),
                                 RoundedCornerShape(12.dp)
                             )
@@ -219,7 +220,7 @@ fun PhotoUsageDialog(
                     ) {
                         Icon(
                             Icons.Filled.WarningAmber, null,
-                            tint = if (isDark) Color(0xFFFCA5A5) else Color(0xFFB91C1C),
+                            tint = if (isDark) C.red300 else C.red700,
                             modifier = Modifier.padding(top = 1.dp).size(15.dp)
                         )
                         Spacer(Modifier.width(8.dp))
@@ -227,7 +228,7 @@ fun PhotoUsageDialog(
                             "照片已占 $numText$unitText，超过建议的 300 MB —— " +
                                 "删几张，或点「去清理」清理没用的缓存照片",
                             fontSize = 12.sp, lineHeight = 19.sp,
-                            color = if (isDark) Color(0xFFFCA5A5) else Color(0xFFB91C1C)
+                            color = if (isDark) C.red300 else C.red700
                         )
                     }
                 }

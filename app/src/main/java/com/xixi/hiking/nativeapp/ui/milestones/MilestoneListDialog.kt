@@ -1,5 +1,6 @@
 package com.xixi.hiking.nativeapp.ui.milestones
 
+import com.xixi.hiking.nativeapp.ui.theme.C
 import com.xixi.hiking.nativeapp.ui.safeClickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -50,7 +51,7 @@ import com.xixi.hiking.nativeapp.ui.theme.AccentIndigo
 import com.xixi.hiking.nativeapp.ui.theme.Ink
 import com.xixi.hiking.nativeapp.ui.theme.LocalIsDark
 
-private val Amber = Color(0xFFF59E0B)
+private val Amber = C.amber500
 
 /**
  * ★「我的里程碑」一览（1:1 对齐 Web 版 showMilestoneList）：
@@ -89,13 +90,14 @@ fun MilestoneListDialog(
                 // ★2026-11-03 用户：「给里程碑里加上颜色吧，奖杯不能没有颜色」
                 Icon(
                     Icons.Filled.EmojiEvents, null,
-                    tint = if (LocalIsDark.current) Color(0xFFFBBF24) else Color(0xFFD97706),
+                    tint = if (LocalIsDark.current) C.amber400 else C.amber600,
                     modifier = Modifier.size(19.dp)
                 )
                 Spacer(Modifier.width(7.dp))
                 Text(
+                    // ★2026-12-19 六项优化6：15sp → 16sp，对齐全站内容弹窗标题档位
                     "我的里程碑",
-                    fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp, fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier.weight(1f)
                 )
@@ -147,7 +149,7 @@ private fun MilestoneRow(
                 contentDescription = null,
                 // 达成的奖杯必须是**琥珀色**（金色的杯子），未达成是灰圈
                 tint = if (has) {
-                    if (LocalIsDark.current) Color(0xFFFBBF24) else Color(0xFFD97706)
+                    if (LocalIsDark.current) C.amber400 else C.amber600
                 } else {
                     muted.copy(alpha = 0.55f)
                 },
@@ -234,7 +236,7 @@ fun MilestoneEntryCard(
         // ★★2026-11-02 对齐 Web 版：这张卡是**琥珀色系**（图标/标题/计数都是 #d97706），
         //   之前用纯黑，和琥珀底放在一起看不出这是"里程碑/成就"语义。
         //   深色模式提到 amber-500，否则在深底上太暗。
-        val msAccent = if (LocalIsDark.current) Color(0xFFF59E0B) else Color(0xFFD97706)
+        val msAccent = if (LocalIsDark.current) C.amber500 else C.amber600
         Icon(Icons.Filled.EmojiEvents, null, tint = msAccent, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(8.dp))
         Text(
@@ -249,7 +251,7 @@ fun MilestoneEntryCard(
                 Modifier
                     .size(7.dp)
                     .clip(RoundedCornerShape(4.dp))
-                    .background(Color(0xFFEF4444))
+                    .background(C.red500)
             )
             Spacer(Modifier.width(5.dp))
         }

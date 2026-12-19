@@ -1,5 +1,6 @@
 package com.xixi.hiking.nativeapp.ui
 
+import com.xixi.hiking.nativeapp.ui.theme.C
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -465,7 +466,7 @@ fun GlassBottomBar(
             ) {
                 Icon(
                     Icons.Filled.Add, contentDescription = fabLabel,
-                    tint = if (dark) Color(0xFFC7D2FE) else Color(0xFF4338CA),
+                    tint = if (dark) Color(0xFFC7D2FE) else C.indigo700,
                     modifier = Modifier.size(26.dp)
                 )
             }
@@ -1002,10 +1003,10 @@ fun FpsPill(fps: Int, jank: Int = 0) {
     //   · 红   卡：<40 或掉帧 ≥3 次（代表"有问题"）
     // 用 animateColorAsState 过渡 320ms，数字每帧跳时底色不会闪。
     val target = when {
-        fps <= 0 -> Color(0xFF94A3B8)
-        fps >= 55 && jank == 0 -> Color(0xFF6366F1)
+        fps <= 0 -> C.slate400
+        fps >= 55 && jank == 0 -> C.indigo500
         fps >= 40 && jank < 3 -> Color(0xFFFB923C)
-        else -> Color(0xFFEF4444)
+        else -> C.red500
     }
     val tone by androidx.compose.animation.animateColorAsState(
         targetValue = target,

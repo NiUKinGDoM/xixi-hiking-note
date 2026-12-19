@@ -1,5 +1,6 @@
 package com.xixi.hiking.nativeapp.ui.records
 
+import com.xixi.hiking.nativeapp.ui.theme.C
 import com.xixi.hiking.nativeapp.ui.safeClickable
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -89,18 +90,18 @@ private data class Ridge(val bar: Color, val barDark: Color)
 
 private fun ridgeOf(maxElev: Int): Ridge? = when {
     maxElev <= 0 -> null
-    maxElev < 1000 -> Ridge(Color(0xFF0D9488), Color(0xFF2DD4BF))
-    maxElev < 2000 -> Ridge(Color(0xFF0284C7), Color(0xFF0EA5E9))
-    maxElev < 3000 -> Ridge(Color(0xFF2563EB), Color(0xFF3B82F6))
-    maxElev < 4000 -> Ridge(Color(0xFF4338CA), Color(0xFF818CF8))
+    maxElev < 1000 -> Ridge(Color(0xFF0D9488), C.teal400)
+    maxElev < 2000 -> Ridge(Color(0xFF0284C7), C.sky500)
+    maxElev < 3000 -> Ridge(C.blue600, C.blue500)
+    maxElev < 4000 -> Ridge(C.indigo700, C.indigo400)
     else -> Ridge(Color(0xFF9333EA), Color(0xFFC084FC))
 }
 
 private val RIDGE_LEGEND = listOf(
-    "<1k" to Ridge(Color(0xFF0D9488), Color(0xFF2DD4BF)),
-    "1-2k" to Ridge(Color(0xFF0284C7), Color(0xFF0EA5E9)),
-    "2-3k" to Ridge(Color(0xFF2563EB), Color(0xFF3B82F6)),
-    "3-4k" to Ridge(Color(0xFF4338CA), Color(0xFF818CF8)),
+    "<1k" to Ridge(Color(0xFF0D9488), C.teal400),
+    "1-2k" to Ridge(Color(0xFF0284C7), C.sky500),
+    "2-3k" to Ridge(C.blue600, C.blue500),
+    "3-4k" to Ridge(C.indigo700, C.indigo400),
     "4k+" to Ridge(Color(0xFF9333EA), Color(0xFFC084FC))
 )
 
@@ -382,7 +383,7 @@ private fun MtnCard(
                     .size(28.dp)
                     .clip(CircleShape)
                     .background(
-                        if (isDark) Color(0xFF818CF8).copy(alpha = 0.13f)
+                        if (isDark) C.indigo400.copy(alpha = 0.13f)
                         else AccentIndigo.copy(alpha = 0.07f)
                     ),
                 contentAlignment = Alignment.Center
@@ -390,7 +391,7 @@ private fun MtnCard(
                 Text(
                     group.sealNo,
                     fontSize = 11.sp, fontWeight = FontWeight.Bold,
-                    color = if (isDark) Color(0xFFA5B4FC) else Color(0xFF534AB7)
+                    color = if (isDark) C.indigo300 else Color(0xFF534AB7)
                 )
             }
             Spacer(Modifier.width(8.dp))
@@ -576,7 +577,7 @@ private fun MtnDrawer(
             // ★2026-11-03：条件补上「有自定义名」—— 只改过名、没连过别的山的卡，
             //   也得有路可以断开（把名字还原成原名），否则改错了就没法回头。
             if (group.isMergeTarget || group.label != group.key) {
-                DrawerPill("断开连接", Color(0xFF94A3B8), onUnlink)
+                DrawerPill("断开连接", C.slate400, onUnlink)
                 Spacer(Modifier.width(6.dp))
             }
             // 已连接的卡，这个入口同时承担「改名」

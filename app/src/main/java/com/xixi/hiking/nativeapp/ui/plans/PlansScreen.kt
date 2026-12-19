@@ -1,5 +1,6 @@
 package com.xixi.hiking.nativeapp.ui.plans
 
+import com.xixi.hiking.nativeapp.ui.theme.C
 import com.xixi.hiking.nativeapp.ui.SafeTap
 import com.xixi.hiking.nativeapp.ui.safeClickable
 import androidx.compose.foundation.background
@@ -311,7 +312,7 @@ fun PlansScreen(
             else "全部计划按时间排列",
             fontSize = 12.sp,
             lineHeight = 17.sp,
-            color = if (LocalIsDark.current) Color(0xFFA3B1C6) else Color(0xFF52606F),
+            color = if (LocalIsDark.current) C.slateTextDark else C.slateText,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             modifier = Modifier.fillMaxWidth()
         )
@@ -474,7 +475,7 @@ fun PlansScreen(
                                             "${year}年",
                                             fontSize = 13.sp,
                                             fontWeight = FontWeight.ExtraBold,
-                                            color = if (isDark) Color(0xFF818CF8) else Color(0xFF667EEA)
+                                            color = if (isDark) C.indigo400 else C.brandIndigo
                                         )
                                         Spacer(Modifier.width(4.dp))
                                         Text(
@@ -482,7 +483,7 @@ fun PlansScreen(
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.SemiBold,
                                             color = if (isDark) Color.White.copy(alpha = 0.50f)
-                                            else Color(0xFF64748B).copy(alpha = 0.85f)
+                                            else C.slate500.copy(alpha = 0.85f)
                                         )
                                     }
                                     Box(
@@ -777,8 +778,8 @@ private fun PlanRow(
                 //   实际是贴左渲染（墨迹中心比列轴左 18dp）。让 Text 自己撑满 + 居中。
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
-                color = if (diff == 0) Color(0xFFF59E0B)
-                else if (isDark) Color(0xFFCBD5E1) else Color(0xFF52606F),
+                color = if (diff == 0) C.amber500
+                else if (isDark) C.slate300 else C.slateText,
                 // Web `#plannedTripsTable td { font-weight:600 !important }` —— 日期和名称同字重
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1
@@ -858,7 +859,7 @@ private fun PlanBadge(diff: Int?) {
         // ★2026-11-03 用户：「已过期 XX 天改掉，已过期三个字就行了」
         diff < 0 -> "已过期" to DangerRed
         diff == 0 -> "今天" to AccentIndigo
-        diff == 1 -> "明天" to Color(0xFF0EA5E9)
+        diff == 1 -> "明天" to C.sky500
         else -> return
     }
     Spacer(Modifier.width(6.dp))
@@ -886,8 +887,8 @@ private fun RowIconAction(
             .clip(RoundedCornerShape(10.dp))
             .then(
                 if (dangerLook) Modifier
-                    .background(Color(0xFF64748B).copy(alpha = 0.14f))
-                    .border(1.dp, Color(0xFF64748B).copy(alpha = 0.60f), RoundedCornerShape(10.dp))
+                    .background(C.slate500.copy(alpha = 0.14f))
+                    .border(1.dp, C.slate500.copy(alpha = 0.60f), RoundedCornerShape(10.dp))
                 else Modifier.liquidGlassChip(corner = 10, flat = true)
             )
             .safeClickable(onClick = onClick),
@@ -895,7 +896,7 @@ private fun RowIconAction(
     ) {
         Icon(
             icon, desc,
-            tint = if (dangerLook) Color(0xFF334155) else MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = if (dangerLook) C.slate700 else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(18.dp)
         )
     }

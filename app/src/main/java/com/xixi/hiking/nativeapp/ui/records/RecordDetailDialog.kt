@@ -1,5 +1,6 @@
 package com.xixi.hiking.nativeapp.ui.records
 
+import com.xixi.hiking.nativeapp.ui.theme.C
 import com.xixi.hiking.nativeapp.ui.safeClickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
@@ -130,9 +131,9 @@ fun RecordDetailDialog(
 
             // ③ 彩色胶囊标签
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                Pill("难度  ${diffLabel(record.difficulty)}", Color(0xFF10B981))
+                Pill("难度  ${diffLabel(record.difficulty)}", C.emerald500)
                 if (record.mood.isNotBlank()) Pill("心情  ${record.mood}", Color(0xFFA855F7))
-                if (record.weather.isNotBlank()) Pill("天气  ${record.weather}", Color(0xFF3B82F6))
+                if (record.weather.isNotBlank()) Pill("天气  ${record.weather}", C.blue500)
             }
 
             Spacer(Modifier.height(14.dp))
@@ -299,13 +300,13 @@ fun RecordDetailDialog(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             Icons.Filled.DeleteOutline, null,
-                            tint = if (LocalIsDark.current) Color(0xFFFCA5A5) else Color(0xFFB91C1C),
+                            tint = if (LocalIsDark.current) C.red300 else C.red700,
                             modifier = Modifier.size(14.dp)
                         )
                         Spacer(Modifier.width(5.dp))
                         Text(
                             "删除", fontSize = 15.sp,
-                            color = if (LocalIsDark.current) Color(0xFFFCA5A5) else Color(0xFFB91C1C),
+                            color = if (LocalIsDark.current) C.red300 else C.red700,
                             fontWeight = FontWeight.SemiBold
                         )
                     }

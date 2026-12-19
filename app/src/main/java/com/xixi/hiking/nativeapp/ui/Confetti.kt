@@ -1,5 +1,6 @@
 package com.xixi.hiking.nativeapp.ui
 
+import com.xixi.hiking.nativeapp.ui.theme.C
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -41,8 +42,8 @@ fun ConfettiOverlay(
     val parts = remember {
         val rnd = Random(System.currentTimeMillis())
         val colors = listOf(
-            Color(0xFF667EEA), Color(0xFFF472B6), Color(0xFFFBBF24),
-            Color(0xFF34D399), Color(0xFF60A5FA), Color(0xFFF87171), Color(0xFFA78BFA)
+            C.brandIndigo, Color(0xFFF472B6), C.amber400,
+            Color(0xFF34D399), Color(0xFF60A5FA), C.red400, Color(0xFFA78BFA)
         )
         List(140) {
             Particle(

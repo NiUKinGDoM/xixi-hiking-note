@@ -1,5 +1,6 @@
 package com.xixi.hiking.nativeapp.ui.plans
 
+import com.xixi.hiking.nativeapp.ui.theme.C
 import com.xixi.hiking.nativeapp.ui.safeClickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -199,7 +200,7 @@ fun PlanDetailDialog(
                         else -> "${base.plannedDate} · 已过 ${-d} 天"
                     },
                     fontSize = 12.sp,
-                    color = if (d == 0) Color(0xFFF59E0B) else MaterialTheme.colorScheme.onSurfaceVariant
+                    color = if (d == 0) C.amber500 else MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 if (base.location.isNotBlank()) {
                     Text(
@@ -254,7 +255,7 @@ fun PlanDetailDialog(
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        val posTint = if (LocalIsDark.current) Color(0xFF6EE7A8) else Color(0xFF15803D)
+                        val posTint = if (LocalIsDark.current) C.emerald300 else C.green700
                         Icon(
                             Icons.Filled.CheckCircle, null,
                             tint = posTint, modifier = Modifier.size(17.dp)
@@ -283,7 +284,7 @@ fun PlanDetailDialog(
                             ) {
                                 Text(
                                     "删除", fontSize = 15.sp,
-                                    color = if (LocalIsDark.current) Color(0xFFFCA5A5) else Color(0xFFB91C1C),
+                                    color = if (LocalIsDark.current) C.red300 else C.red700,
                                     fontWeight = FontWeight.SemiBold
                                 )
                             }

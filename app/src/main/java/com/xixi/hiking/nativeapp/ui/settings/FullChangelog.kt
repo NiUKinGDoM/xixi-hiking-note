@@ -12,6 +12,10 @@ package com.xixi.hiking.nativeapp.ui.settings
  * 条目写"用户看得见的变化"，不写内部实现。
  */
 val NativeChangelog: List<Pair<String, String>> = listOf(
+    "v1.1.3.9" to
+        "【优化】\n" +
+        "- 功能对齐核查与多项优化：功能对齐表修正/颜色收敛/Room schema/文件拆分/补测试/弹窗字号统一\n",
+
     "v1.1.3.8" to
         "【优化】\n" +
         "- 分钟改1进制+长按连发调时间日期+闹钟走系统闹钟通道+自启动引导\n",

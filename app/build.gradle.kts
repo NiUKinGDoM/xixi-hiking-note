@@ -23,10 +23,16 @@ android {
         //   第二段 = (索引 / 121) % 11
         //   每段 0~10 共 11 个值，满 10 进位
         // ⇒ 以后**只改 versionCode 这一行**，版本名自动算出来，不用手抄。
-        val vc = 163
+        val vc = 164
         val idx = vc - 1
         versionCode = vc
         versionName = "1.${(idx / 121) % 11}.${(idx / 11) % 11}.${idx % 11}"
+
+        // ★2026-12-19：Room schema 导出（配合 Daos.kt @Database(exportSchema=true)）。
+        //   每次改实体字段都会生成 versions/<N>.json，升级路径可机器比对、可进 git。
+        ksp {
+            arg("room.schemaLocation", "$projectDir/schemas")
+        }
     }
 
     buildTypes {

@@ -1,5 +1,6 @@
 package com.xixi.hiking.nativeapp.ui
 
+import com.xixi.hiking.nativeapp.ui.theme.C
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -116,7 +117,7 @@ fun LegalConsentScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         Icons.Filled.VerifiedUser, null,
-                        tint = if (isDark) Color(0xFF818CF8) else Color(0xFF4F46E5),
+                        tint = if (isDark) C.indigo400 else C.indigo600,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(Modifier.width(8.dp))
@@ -148,7 +149,7 @@ fun LegalConsentScreen(
                                 "只连 GitHub 查版本，" +
                                 "传输 IP 与设备标识，不含你的记录与照片，详见《隐私政策》第四条。",
                             fontSize = 12.sp, lineHeight = 19.sp,
-                            color = if (isDark) Color(0xFFA3B1C6) else Color(0xFF1E293B)
+                            color = if (isDark) C.slateTextDark else C.slate800
                         )
                     }
 
@@ -178,16 +179,16 @@ fun LegalConsentScreen(
                                 .clip(RoundedCornerShape(6.dp))
                                 .background(
                                     if (checked) {
-                                        if (isDark) Color(0xFF818CF8) else Color(0xFF4F46E5)
+                                        if (isDark) C.indigo400 else C.indigo600
                                     } else Color.Transparent
                                 )
                                 .border(
                                     if (warn) 2.dp else 1.5.dp,
                                     when {
                                         warn -> DangerRed.copy(alpha = 0.65f)
-                                        checked -> if (isDark) Color(0xFF818CF8) else Color(0xFF4F46E5)
+                                        checked -> if (isDark) C.indigo400 else C.indigo600
                                         isDark -> Color.White.copy(alpha = 0.40f)
-                                        else -> Color(0xFF0F172A).copy(alpha = 0.35f)
+                                        else -> C.slate900.copy(alpha = 0.35f)
                                     },
                                     RoundedCornerShape(6.dp)
                                 ),
@@ -284,7 +285,7 @@ private fun buildStateTitle(title: String, desc: String): androidx.compose.ui.te
         withStyle(
             androidx.compose.ui.text.SpanStyle(
                 fontWeight = FontWeight.SemiBold,
-                color = if (isDark) Color(0xFFA5B4FC) else Color(0xFF3730A3)
+                color = if (isDark) C.indigo300 else Color(0xFF3730A3)
             )
         ) { append(title) }
         append("：$desc")

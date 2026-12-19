@@ -1,5 +1,6 @@
 package com.xixi.hiking.nativeapp.ui.overview
 
+import com.xixi.hiking.nativeapp.ui.theme.C
 import com.xixi.hiking.nativeapp.ui.safeClickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -155,7 +156,7 @@ fun HeatmapCard(
             // ★Web 版这个图标是红色（text-red-400 #f87171），形状是 local_fire_department（= Whatshot）
             Icon(
                 Icons.Filled.Whatshot, null,
-                tint = if (isDark) Color(0xFFF87171) else Color(0xFFEF4444),
+                tint = if (isDark) C.red400 else C.red500,
                 modifier = Modifier.size(18.dp)
             )
             Spacer(Modifier.width(6.dp))
@@ -275,7 +276,7 @@ fun HeatmapCard(
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(
                                         when {
-                                            isRed && isDark -> Color(0xFFEF4444).copy(alpha = 0.16f)
+                                            isRed && isDark -> C.red500.copy(alpha = 0.16f)
                                             isRed -> DangerRed.copy(alpha = 0.22f)
                                             // ★普通日子必须有灰底 —— Web 版就是 rgba(148,163,184,0.15)。
                                             //   我上一版改成透明，结果整张卡只剩几个裸数字，完全不像热力图。
@@ -283,14 +284,14 @@ fun HeatmapCard(
                                             // 会让人误以为「这个月只有一天」—— 提到 0.22 才像格子系统
                                             // ★Web 值：rgba(148,163,184,0.15)。
                                             //   0.10 在白卡上几乎看不见，整月会像"只有几个日期有格子"。
-                                            isDark -> Color(0xFF94A3B8).copy(alpha = 0.12f)
-                                            else -> Color(0xFF94A3B8).copy(alpha = 0.15f)
+                                            isDark -> C.slate400.copy(alpha = 0.12f)
+                                            else -> C.slate400.copy(alpha = 0.15f)
                                         }
                                     )
                                     .then(
                                         if (isRed) Modifier.border(
                                             1.dp,
-                                            if (isDark) Color(0xFFF87171).copy(alpha = 0.40f)
+                                            if (isDark) C.red400.copy(alpha = 0.40f)
                                             else DangerRed.copy(alpha = 0.45f),
                                             RoundedCornerShape(8.dp)
                                         ) else Modifier
@@ -314,10 +315,10 @@ fun HeatmapCard(
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = when {
-                                        isRed && isDark -> Color(0xFFFECACA)
-                                        isRed -> Color(0xFFB91C1C)
-                                        isDark -> Color(0xFFF3F4F6).copy(alpha = 0.65f)
-                                        else -> Color(0xFF334155).copy(alpha = 0.55f)
+                                        isRed && isDark -> C.red200
+                                        isRed -> C.red700
+                                        isDark -> C.gray100.copy(alpha = 0.65f)
+                                        else -> C.slate700.copy(alpha = 0.55f)
                                     }
                                 )
                             }
@@ -398,7 +399,7 @@ private fun PickChip(
                 when {
                     on -> AccentIndigo
                     isDark -> Color.White.copy(alpha = 0.12f)
-                    else -> Color(0xFFE2E8F0)
+                    else -> C.slate200
                 },
                 RoundedCornerShape(10.dp)
             )

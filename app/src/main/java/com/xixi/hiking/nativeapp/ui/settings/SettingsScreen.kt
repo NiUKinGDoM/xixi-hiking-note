@@ -1,5 +1,6 @@
 package com.xixi.hiking.nativeapp.ui.settings
 
+import com.xixi.hiking.nativeapp.ui.theme.C
 import com.xixi.hiking.nativeapp.ui.safeClickable
 import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -313,7 +314,7 @@ fun SettingsScreen(
                 androidx.compose.material3.Text(
                     "上次闪退的堆栈（截图发给我就能定位）",
                     fontSize = 13.sp, fontWeight = FontWeight.Bold,
-                    color = Color(0xFFB91C1C)
+                    color = C.red700
                 )
                 Spacer(Modifier.height(6.dp))
                 androidx.compose.material3.Text(

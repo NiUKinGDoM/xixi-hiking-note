@@ -1,5 +1,6 @@
 package com.xixi.hiking.nativeapp.ui.settings
 
+import com.xixi.hiking.nativeapp.ui.theme.C
 import com.xixi.hiking.nativeapp.ui.safeClickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -170,7 +171,7 @@ fun CloudBackupsDialog(
                                 .border(
                                     1.dp,
                                     if (isDark) Color.White.copy(alpha = 0.08f)
-                                    else Color(0xFF0F172A).copy(alpha = 0.06f),
+                                    else C.slate900.copy(alpha = 0.06f),
                                     RoundedCornerShape(10.dp)
                                 )
                                 .padding(horizontal = 11.dp, vertical = 9.dp),

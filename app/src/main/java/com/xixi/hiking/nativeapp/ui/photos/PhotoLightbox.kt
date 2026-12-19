@@ -1,5 +1,6 @@
 package com.xixi.hiking.nativeapp.ui.photos
 
+import com.xixi.hiking.nativeapp.ui.theme.C
 import com.xixi.hiking.nativeapp.ui.safeClickable
 import android.content.ContentValues
 import android.content.Intent
@@ -523,15 +524,15 @@ private fun LightboxPill(
             .background(
                 when {
                     armed -> DangerRed.copy(alpha = 0.92f)
-                    danger -> Color(0xFF460F14).copy(alpha = 0.08f)
+                    danger -> C.dangerBgDark.copy(alpha = 0.08f)
                     else -> Color.White.copy(alpha = 0.15f)
                 }
             )
             .border(
                 1.dp,
                 when {
-                    armed -> Color(0xFFFCA5A5).copy(alpha = 0.95f)
-                    danger -> Color(0xFFF87171).copy(alpha = 0.90f)
+                    armed -> C.red300.copy(alpha = 0.95f)
+                    danger -> C.red400.copy(alpha = 0.90f)
                     else -> Color.White.copy(alpha = 0.25f)
                 },
                 RoundedCornerShape(22.dp)
@@ -541,7 +542,7 @@ private fun LightboxPill(
     ) {
         Text(
             text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
-            color = if (armed) Color.White else if (danger) Color(0xFFFECACA) else Color.White
+            color = if (armed) Color.White else if (danger) C.red200 else Color.White
         )
     }
 }

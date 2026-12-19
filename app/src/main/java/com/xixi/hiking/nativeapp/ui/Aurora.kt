@@ -1,5 +1,6 @@
 package com.xixi.hiking.nativeapp.ui
 
+import com.xixi.hiking.nativeapp.ui.theme.C
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -53,9 +54,9 @@ fun AuroraLayer(modifier: Modifier = Modifier) {
     val dark = LocalIsDark.current
 
     // 三颗光斑的配色（浅 / 深），alpha 直接取自 Web 的 rgba
-    val c1 = if (dark) Color(0xFF6366F1).copy(alpha = 0.26f) else Color(0xFF60A5FA).copy(alpha = 0.30f)
+    val c1 = if (dark) C.indigo500.copy(alpha = 0.26f) else Color(0xFF60A5FA).copy(alpha = 0.30f)
     val c2 = if (dark) Color(0xFFBE185D).copy(alpha = 0.24f) else Color(0xFFF472B6).copy(alpha = 0.26f)
-    val c3 = if (dark) Color(0xFF0F766E).copy(alpha = 0.22f) else Color(0xFF2DD4BF).copy(alpha = 0.22f)
+    val c3 = if (dark) Color(0xFF0F766E).copy(alpha = 0.22f) else C.teal400.copy(alpha = 0.22f)
 
     BoxWithConstraints(modifier.fillMaxSize()) {
         val w = maxWidth

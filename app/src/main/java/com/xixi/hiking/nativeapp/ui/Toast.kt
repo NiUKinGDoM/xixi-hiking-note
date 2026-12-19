@@ -1,5 +1,6 @@
 package com.xixi.hiking.nativeapp.ui
 
+import com.xixi.hiking.nativeapp.ui.theme.C
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -119,28 +120,28 @@ fun AppToastHost() {
             //     深色各有一组（见下），加 0 8px 28px rgba(0,0,0,.14) 的投影
             //   这里逐项照搬，**动画一行没动**（下面的 AnimatedVisibility 还是原来那套）。
             val bg = when (AppToast.kind) {
-                "error" -> if (isDark) Color(0xFF460F14).copy(alpha = 0.40f)
+                "error" -> if (isDark) C.dangerBgDark.copy(alpha = 0.40f)
                 else Color(0xFFFEE2E2).copy(alpha = 0.40f)
                 "success" -> if (isDark) Color(0xFF0A3C28).copy(alpha = 0.40f)
                 else Color(0xFFDCFCE7).copy(alpha = 0.40f)
                 else -> if (isDark) Color(0xFF283244).copy(alpha = 0.40f)
-                else Color(0xFFE2E8F0).copy(alpha = 0.40f)
+                else C.slate200.copy(alpha = 0.40f)
             }
             val stroke = when (AppToast.kind) {
-                "error" -> (if (isDark) Color(0xFFF87171) else DangerRed).copy(alpha = 0.55f)
-                "success" -> (if (isDark) Color(0xFF4ADE80) else Color(0xFF22C55E)).copy(alpha = 0.55f)
-                else -> (if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B)).copy(alpha = 0.55f)
+                "error" -> (if (isDark) C.red400 else DangerRed).copy(alpha = 0.55f)
+                "success" -> (if (isDark) Color(0xFF4ADE80) else C.green500).copy(alpha = 0.55f)
+                else -> (if (isDark) C.slate400 else C.slate500).copy(alpha = 0.55f)
             }
             val ink = when (AppToast.kind) {
-                "error" -> if (isDark) Color(0xFFFECACA) else Color(0xFFB91C1C)
+                "error" -> if (isDark) C.red200 else C.red700
                 "success" -> if (isDark) Color(0xFFBBF7D0) else Color(0xFF166534)
-                else -> if (isDark) Color(0xFFE2E8F0) else Color(0xFF334155)
+                else -> if (isDark) C.slate200 else C.slate700
             }
             // 图标比文字淡一档（Web: .toast-glass.info .material-icons 是 #64748b）
             val iconTint = when (AppToast.kind) {
                 "error" -> ink
                 "success" -> ink
-                else -> if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B)
+                else -> if (isDark) C.slate400 else C.slate500
             }
             val icon = when (AppToast.kind) {
                 "error" -> Icons.Filled.Error

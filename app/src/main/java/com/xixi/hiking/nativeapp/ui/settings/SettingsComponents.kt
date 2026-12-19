@@ -1,5 +1,6 @@
 package com.xixi.hiking.nativeapp.ui.settings
 
+import com.xixi.hiking.nativeapp.ui.theme.C
 import androidx.compose.foundation.background
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -66,8 +67,8 @@ import com.xixi.hiking.nativeapp.ui.theme.LocalIsDark
  */
 
 /** Web 版 `--c-indigo` 系：图标与描边用，是页面上唯一的彩色 */
-private val WebIndigo = Color(0xFF4F46E5)
-private val WebIndigoLight = Color(0xFFA5B4FC)
+private val WebIndigo = C.indigo600
+private val WebIndigoLight = C.indigo300
 
 /** Web 版强调色（浅色靛蓝 / 深色亮靛）—— 设置页的图标与开关描边用它 */
 @Composable
@@ -103,7 +104,7 @@ fun SettingsGroup(
                 drawRoundRect(
                     // ★描边再淡一档（0.06→0.03）：分组靠底色区分就够，不必每条都画线
                     color = if (dark) Color.White.copy(alpha = 0.04f)
-                    else Color(0xFF64748B).copy(alpha = 0.03f),
+                    else C.slate500.copy(alpha = 0.03f),
                     cornerRadius = r,
                     style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx())
                 )
@@ -160,8 +161,8 @@ fun SettingsItem(
                 cornerRadius = r
             )
             drawRoundRect(
-                color = if (dark) Color(0xFF94B4FF).copy(alpha = 0.06f)
-                else Color(0xFF0F172A).copy(alpha = 0.035f),
+                color = if (dark) C.indigoLight.copy(alpha = 0.06f)
+                else C.slate900.copy(alpha = 0.035f),
                 cornerRadius = r,
                 style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx())
             )
@@ -274,7 +275,7 @@ fun GlassSwitch(
         label = "switchKnobPress"
     )
 
-    val borderColor = if (dark) Color(0xFF94B4FF).copy(alpha = 0.55f) else WebIndigo.copy(alpha = 0.55f)
+    val borderColor = if (dark) C.indigoLight.copy(alpha = 0.55f) else WebIndigo.copy(alpha = 0.55f)
 
     Box(
         modifier = Modifier
@@ -303,8 +304,8 @@ fun GlassSwitch(
                 fun mix(a: Color, b: Color) = androidx.compose.ui.graphics.lerp(a, b, cp)
                 val offTop = if (dark) Color.White.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.60f)
                 val offBottom = if (dark) Color.White.copy(alpha = 0.08f) else Color.White.copy(alpha = 0.30f)
-                val onTop = if (dark) Color(0xFF818CF8).copy(alpha = 0.55f) else WebIndigo.copy(alpha = 0.50f)
-                val onBottom = if (dark) Color(0xFF6366F1).copy(alpha = 0.45f) else Color(0xFF4F46E5).copy(alpha = 0.38f)
+                val onTop = if (dark) C.indigo400.copy(alpha = 0.55f) else WebIndigo.copy(alpha = 0.50f)
+                val onBottom = if (dark) C.indigo500.copy(alpha = 0.45f) else C.indigo600.copy(alpha = 0.38f)
                 val top = mix(offTop, onTop)
                 val bottom = mix(offBottom, onBottom)
 
@@ -359,7 +360,7 @@ fun GlassSwitch(
                 )
                 .border(
                     1.dp,
-                    if (dark) Color.Black.copy(alpha = 0.22f) else Color(0xFF0F172A).copy(alpha = 0.08f),
+                    if (dark) Color.Black.copy(alpha = 0.22f) else C.slate900.copy(alpha = 0.08f),
                     CircleShape
                 )
         )

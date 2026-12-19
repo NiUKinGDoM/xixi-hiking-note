@@ -181,7 +181,9 @@ fun buildDatabase(context: android.content.Context): AppDatabase =
 @Database(
     entities = [RecordEntity::class, PlannedTripEntity::class, PhotoEntity::class],
     version = 3,
-    exportSchema = false
+    // ★2026-12-19：开启 schema 导出，字段改动可机器比对（dbaudit 提示项）。
+    //   schemaLocation 在 app/build.gradle.kts 的 ksp 参数里配到 app/schemas/。
+    exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun recordDao(): RecordDao

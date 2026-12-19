@@ -1,5 +1,6 @@
 package com.xixi.hiking.nativeapp.ui.theme
 
+import com.xixi.hiking.nativeapp.ui.theme.C
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
@@ -33,7 +34,7 @@ val LocalIsDark = staticCompositionLocalOf { false }
 
 // ★配色对齐现有 Web 版：
 //   主色靛蓝 #4f46e5、文字 #334155 / #1e293b、卡片半透明白
-val Indigo = Color(0xFF4F46E5)
+val Indigo = C.indigo600
 
 /**
  * ★强调色（随主题变）—— 2026-11-01 新增。
@@ -48,7 +49,7 @@ val Indigo = Color(0xFF4F46E5)
 val AccentIndigo: Color
     @Composable
     @androidx.compose.runtime.ReadOnlyComposable
-    get() = if (LocalIsDark.current) Color(0xFFA5B4FC) else Indigo
+    get() = if (LocalIsDark.current) C.indigo300 else Indigo
 
 /**
  * ★底栏选中蓝（2026-12-03）—— 纯蓝，不是靛紫。
@@ -63,7 +64,7 @@ val AccentIndigo: Color
 val NavActiveBlue: Color
     @Composable
     @androidx.compose.runtime.ReadOnlyComposable
-    get() = if (LocalIsDark.current) Color(0xFF93C5FD) else Color(0xFF2563EB)
+    get() = if (LocalIsDark.current) Color(0xFF93C5FD) else C.blue600
 
 /**
  * ★强调色上的文字色（2026-11-02）
@@ -136,24 +137,24 @@ private val LightColors = lightColorScheme(
     onBackground = Color.Black,
     surface = Color.White,
     onSurface = Color.Black,
-    surfaceVariant = Color(0xFFF1F5F9),
+    surfaceVariant = C.slate100,
     // ★2026-11-02 加深：0.64 → 0.78（用户反馈"字太浅"）
     onSurfaceVariant = Color.Black.copy(alpha = 0.78f),
-    outline = Color(0xFFCBD5E1)
+    outline = C.slate300
 )
 
 private val DarkColors = darkColorScheme(
-    primary = Color(0xFFA5B4FC),
+    primary = C.indigo300,
     onPrimary = Color.Black,
     primaryContainer = Color.White.copy(alpha = 0.10f),
     onPrimaryContainer = Color.White,
-    background = Color(0xFF0F172A),
+    background = C.slate900,
     onBackground = Color.White,
     surface = Color(0xFF162032),
     onSurface = Color.White,
-    surfaceVariant = Color(0xFF1E293B),
+    surfaceVariant = C.slate800,
     onSurfaceVariant = Color.White.copy(alpha = 0.84f),
-    outline = Color(0xFF334155)
+    outline = C.slate700
 )
 
 // 字重层级：标题 700、正文 500、次要 400（对齐 Web 版的 font-weight 用法）

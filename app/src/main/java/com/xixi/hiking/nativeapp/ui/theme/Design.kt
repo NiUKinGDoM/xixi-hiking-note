@@ -127,3 +127,51 @@ object DialogSize {
     /** 统一限高：内容再多也不超过屏幕 80%，底部永远留出可点的边距 */
     const val MAX_HEIGHT = 0.80f
 }
+
+// ═══════════════════════════════════════════════════════════════
+//  高频色常量（2026-12-19 收敛）
+// ═══════════════════════════════════════════════════════════════
+/**
+ * 散落 >=3 次的色值集中到这里，等值替换、不改视觉。
+ * 命名沿用 Tailwind 色板（slate/indigo/red…），非标准色按语义命名。
+ * 低频色（1~2 次的深色专用色）保留在原地，避免为一次性色造名字。
+ */
+object C {
+    val amber400 = Color(0xFFFBBF24)
+    val amber500 = Color(0xFFF59E0B)
+    val amber600 = Color(0xFFD97706)
+    val blue500 = Color(0xFF3B82F6)
+    val blue600 = Color(0xFF2563EB)
+    val brandIndigo = Color(0xFF667EEA)
+    val dangerBgDark = Color(0xFF460F14)
+    val emerald300 = Color(0xFF6EE7A8)
+    val emerald500 = Color(0xFF10B981)
+    val glassHiDark = Color(0xFF3A4A66)
+    val gray100 = Color(0xFFF3F4F6)
+    val gray800 = Color(0xFF1F2937)
+    val green500 = Color(0xFF22C55E)
+    val green700 = Color(0xFF15803D)
+    val indigo300 = Color(0xFFA5B4FC)
+    val indigo400 = Color(0xFF818CF8)
+    val indigo500 = Color(0xFF6366F1)
+    val indigo600 = Color(0xFF4F46E5)
+    val indigo700 = Color(0xFF4338CA)
+    val indigoLight = Color(0xFF94B4FF)
+    val red200 = Color(0xFFFECACA)
+    val red300 = Color(0xFFFCA5A5)
+    val red400 = Color(0xFFF87171)
+    val red500 = Color(0xFFEF4444)
+    val red700 = Color(0xFFB91C1C)
+    val sky500 = Color(0xFF0EA5E9)
+    val slate100 = Color(0xFFF1F5F9)
+    val slate200 = Color(0xFFE2E8F0)
+    val slate300 = Color(0xFFCBD5E1)
+    val slate400 = Color(0xFF94A3B8)
+    val slate500 = Color(0xFF64748B)
+    val slate700 = Color(0xFF334155)
+    val slate800 = Color(0xFF1E293B)
+    val slate900 = Color(0xFF0F172A)
+    val slateText = Color(0xFF52606F)
+    val slateTextDark = Color(0xFFA3B1C6)
+    val teal400 = Color(0xFF2DD4BF)
+}

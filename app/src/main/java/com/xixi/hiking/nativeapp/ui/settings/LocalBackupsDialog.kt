@@ -1,5 +1,6 @@
 package com.xixi.hiking.nativeapp.ui.settings
 
+import com.xixi.hiking.nativeapp.ui.theme.C
 import com.xixi.hiking.nativeapp.ui.safeClickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -219,7 +220,7 @@ fun LocalBackupsDialog(
                                                 .background(
                                                     if (com.xixi.hiking.nativeapp.ui.theme.LocalIsDark.current)
                                                         Color.White.copy(alpha = 0.10f)
-                                                    else Color(0xFF1F2937).copy(alpha = 0.08f)
+                                                    else C.gray800.copy(alpha = 0.08f)
                                                 )
                                                 .padding(horizontal = 4.dp, vertical = 1.dp)
                                         ) {
@@ -246,7 +247,7 @@ fun LocalBackupsDialog(
                             ) {
                                 Text(
                                     "恢复", fontSize = 11.sp,
-                                    color = if (isDark) Color(0xFF6EE7A8) else Color(0xFF15803D),
+                                    color = if (isDark) C.emerald300 else C.green700,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -259,7 +260,7 @@ fun LocalBackupsDialog(
                             ) {
                                 Icon(
                                     Icons.Filled.Delete, "删除",
-                                    tint = if (isDark) Color(0xFFCBD5E1) else Color(0xFF475569),
+                                    tint = if (isDark) C.slate300 else Color(0xFF475569),
                                     modifier = Modifier.size(13.dp)
                                 )
                             }

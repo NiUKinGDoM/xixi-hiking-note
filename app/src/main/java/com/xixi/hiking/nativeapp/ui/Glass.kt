@@ -1,5 +1,6 @@
 package com.xixi.hiking.nativeapp.ui
 
+import com.xixi.hiking.nativeapp.ui.theme.C
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.border
@@ -76,7 +77,7 @@ fun Modifier.glassPanel(corner: Int = 20, dark: Boolean? = null): Modifier = com
     this
         .clip(androidx.compose.foundation.shape.RoundedCornerShape(corner.dp))
         .background(
-            if (isDark) Color(0xFF0F172A).copy(alpha = 0.06f)
+            if (isDark) C.slate900.copy(alpha = 0.06f)
             else Color.White.copy(alpha = 0.05f)
         )
         .border(

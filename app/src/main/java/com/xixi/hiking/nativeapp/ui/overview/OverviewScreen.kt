@@ -1,5 +1,6 @@
 package com.xixi.hiking.nativeapp.ui.overview
 
+import com.xixi.hiking.nativeapp.ui.theme.C
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -273,7 +274,7 @@ fun OverviewScreen(
                     .padding(horizontal = 16.dp, vertical = 14.dp)
             ) {
                 // ★对齐 Web 版：标题是**靛蓝**（#818cf8）+ 0.5 字距，不是纯黑
-                val memoryAccent = if (LocalIsDark.current) Color(0xFFA5B4FC) else Color(0xFF818CF8)
+                val memoryAccent = if (LocalIsDark.current) C.indigo300 else C.indigo400
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         Icons.Filled.History, null,
@@ -432,13 +433,13 @@ fun OverviewScreen(
                         Modifier
                             .size(28.dp)
                             .clip(androidx.compose.foundation.shape.CircleShape)
-                            .background(Color(0xFFF59E0B).copy(alpha = 0.14f)),
+                            .background(C.amber500.copy(alpha = 0.14f)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             Icons.Filled.Shield, null,
                             // Web 版是琥珀色 #f59e0b（提醒色），不是主色
-                            tint = Color(0xFFF59E0B), modifier = Modifier.size(16.dp)
+                            tint = C.amber500, modifier = Modifier.size(16.dp)
                         )
                     }
                     Spacer(Modifier.width(10.dp))
@@ -824,13 +825,13 @@ private fun findTimeMachine(records: List<RecordEntity>): Pair<RecordEntity, Str
 // ★概览页四主色 —— **直接取 Web 的真实值**（app-modal.css .glass-stat-card.xxx-accent）：
 //   blue-accent 其实是 rgba(99,102,241) 的**靛蓝**（不是 blue-500 的 #3B82F6），
 //   orange-accent 是 orange-400 #FB923C（不是 orange-500 #F97316）。
-private val StatIndigo = Color(0xFF6366F1)
+private val StatIndigo = C.indigo500
 private val StatBlue = StatIndigo          // 保留旧名，调用点不用改
 private val StatTeal = Color(0xFF14B8A6)
 private val StatRose = Color(0xFFF43F5E)
 private val StatOrange = Color(0xFFFB923C)
 // 三副色：绿 / 紫 / 天蓝
-private val MiniGreen = Color(0xFF10B981)
+private val MiniGreen = C.emerald500
 private val MiniPurple = Color(0xFFA855F7)
 private val MiniSky = Color(0xFF38BDF8)
 
@@ -867,7 +868,7 @@ private fun StatCard(
                 clipPath(outline) {
                     // ★2026-11-03 按 Web `.glass-stat-card`：背景 rgba(255,255,255,0.05)（深色 rgba(30,41,59,0.06)）
                     drawRect(
-                        color = if (isDark) Color(0xFF1E293B).copy(alpha = 0.06f)
+                        color = if (isDark) C.slate800.copy(alpha = 0.06f)
                         else Color.White.copy(alpha = 0.05f)
                     )
                     // 直角色条，被上面的圆角裁切
@@ -973,7 +974,7 @@ private fun MiniStat(
                 clipPath(outline) {
                     // ★2026-11-03 按 Web `.glass-stat-card`：背景 rgba(255,255,255,0.05)（深色 rgba(30,41,59,0.06)）
                     drawRect(
-                        color = if (isDark) Color(0xFF1E293B).copy(alpha = 0.06f)
+                        color = if (isDark) C.slate800.copy(alpha = 0.06f)
                         else Color.White.copy(alpha = 0.05f)
                     )
                     drawRect(

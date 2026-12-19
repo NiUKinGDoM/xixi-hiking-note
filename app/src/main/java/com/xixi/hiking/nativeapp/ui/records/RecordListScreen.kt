@@ -1,5 +1,6 @@
 package com.xixi.hiking.nativeapp.ui.records
 
+import com.xixi.hiking.nativeapp.ui.theme.C
 import com.xixi.hiking.nativeapp.ui.SafeTap
 import com.xixi.hiking.nativeapp.ui.safeClickable
 import androidx.compose.foundation.background
@@ -448,7 +449,7 @@ fun RecordListScreen(
                                             "${year}年",
                                             fontSize = 13.sp,
                                             fontWeight = FontWeight.ExtraBold,
-                                            color = if (isDark) Color(0xFF818CF8) else Color(0xFF667EEA)
+                                            color = if (isDark) C.indigo400 else C.brandIndigo
                                         )
                                         // Web year-group-count：全年次数（跨页准确）
                                         Spacer(Modifier.width(4.dp))
@@ -457,7 +458,7 @@ fun RecordListScreen(
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.SemiBold,
                                             color = if (isDark) Color.White.copy(alpha = 0.50f)
-                                            else Color(0xFF64748B).copy(alpha = 0.85f)
+                                            else C.slate500.copy(alpha = 0.85f)
                                         )
                                     }
                                     Box(
@@ -651,7 +652,7 @@ private fun RecordRow(
                 r.createdAt.replace("T", " ").take(16),
                 // 14 → 13sp
                 fontSize = 13.sp,
-                color = if (isDark) Color(0xFFCBD5E1) else Color(0xFF52606F),
+                color = if (isDark) C.slate300 else C.slateText,
                 // Web `#recordsTable td { font-weight:600 !important }`
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
@@ -696,15 +697,15 @@ private fun RecordRow(
                     .then(
                         if (darkRow) Modifier.liquidGlassChip(corner = 10, flat = true)
                         else Modifier
-                            .background(Color(0xFF64748B).copy(alpha = 0.14f))
-                            .border(1.dp, Color(0xFF64748B).copy(alpha = 0.60f), RoundedCornerShape(10.dp))
+                            .background(C.slate500.copy(alpha = 0.14f))
+                            .border(1.dp, C.slate500.copy(alpha = 0.60f), RoundedCornerShape(10.dp))
                     )
                     .safeClickable(onClick = onDelete),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     Icons.Filled.DeleteOutline, "删除",
-                    tint = if (darkRow) MaterialTheme.colorScheme.onSurfaceVariant else Color(0xFF334155),
+                    tint = if (darkRow) MaterialTheme.colorScheme.onSurfaceVariant else C.slate700,
                     modifier = Modifier.size(18.dp)
                 )
             }

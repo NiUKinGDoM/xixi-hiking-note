@@ -11,6 +11,7 @@ package com.xixi.hiking.nativeapp.ui.settings
 //     状态留在 SettingsScreen —— 否则切页再回来状态会被重建（填一半的配置全丢）。
 // ══════════════════════════════════════════════════════════════
 
+import com.xixi.hiking.nativeapp.ui.theme.C
 import com.xixi.hiking.nativeapp.ui.safeClickable
 import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -187,7 +188,7 @@ internal fun ExportOpt(
                     1.5.dp,
                     if (checked) indigo
                     else if (isDark) Color.White.copy(alpha = 0.40f)
-                    else Color(0xFF0F172A).copy(alpha = 0.35f),
+                    else C.slate900.copy(alpha = 0.35f),
                     RoundedCornerShape(6.dp)
                 ),
             contentAlignment = Alignment.Center
@@ -287,7 +288,7 @@ internal fun SettingRow(
                 //   本来就没有语义色，用强调色纯属装饰。中性灰更整齐。
                 .background(
                     if (dark) Color.White.copy(alpha = 0.07f)
-                    else Color(0xFF1F2937).copy(alpha = 0.06f)
+                    else C.gray800.copy(alpha = 0.06f)
                 ),
             contentAlignment = Alignment.Center
         ) {

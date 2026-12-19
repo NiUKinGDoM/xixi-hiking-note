@@ -1,5 +1,6 @@
 package com.xixi.hiking.nativeapp.ui.overview
 
+import com.xixi.hiking.nativeapp.ui.theme.C
 import com.xixi.hiking.nativeapp.ui.safeClickable
 import com.xixi.hiking.nativeapp.ui.theme.Radii
 import kotlinx.coroutines.launch
@@ -171,7 +172,8 @@ fun YearReviewDialog(
             // 标题 + 年份切换
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "年度回顾", fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                    // ★2026-12-19 六项优化6：15sp → 16sp，对齐全站内容弹窗标题档位
+                    "年度回顾", fontSize = 16.sp, fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier.weight(1f)
                 )
@@ -455,7 +457,7 @@ private fun MetricCard(
                 change,
                 fontSize = 10.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = if (change.startsWith("-")) Color(0xFF10B981) else if (change.startsWith("+")) Color(0xFFEF4444) else Color(0xFF94A3B8),
+                color = if (change.startsWith("-")) C.emerald500 else if (change.startsWith("+")) C.red500 else C.slate400,
                 maxLines = 1
             )
         }

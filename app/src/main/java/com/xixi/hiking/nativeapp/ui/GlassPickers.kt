@@ -1,5 +1,6 @@
 package com.xixi.hiking.nativeapp.ui
 
+import com.xixi.hiking.nativeapp.ui.theme.C
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -177,16 +178,16 @@ fun GlassDateTimePicker(
                                         .clip(RoundedCornerShape(8.dp))
                                         .background(
                                             when {
-                                                sel -> Color(0xFF6366F1)
-                                                isDark -> Color(0xFF94A3B8).copy(alpha = 0.12f)
-                                                else -> Color(0xFF94A3B8).copy(alpha = 0.15f)
+                                                sel -> C.indigo500
+                                                isDark -> C.slate400.copy(alpha = 0.12f)
+                                                else -> C.slate400.copy(alpha = 0.15f)
                                             }
                                         )
                                         .then(
                                             // 今天：一圈浅浅的靛蓝描边（选中态本身就是实心靛蓝，不必再描）
                                             if (isToday && !sel) Modifier.border(
                                                 1.dp,
-                                                Color(0xFF6366F1).copy(alpha = if (isDark) 0.7f else 0.5f),
+                                                C.indigo500.copy(alpha = if (isDark) 0.7f else 0.5f),
                                                 RoundedCornerShape(8.dp)
                                             ) else Modifier
                                         )
@@ -209,8 +210,8 @@ fun GlassDateTimePicker(
                                         fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium,
                                         color = when {
                                             sel -> Color.White
-                                            isDark -> Color(0xFFF3F4F6).copy(alpha = 0.75f)
-                                            else -> Color(0xFF334155).copy(alpha = 0.8f)
+                                            isDark -> C.gray100.copy(alpha = 0.75f)
+                                            else -> C.slate700.copy(alpha = 0.8f)
                                         }
                                     )
                                 }
@@ -425,7 +426,7 @@ fun MoodWeatherPicker(
                                     //   叠一层淡靛蓝 + 靛蓝粗体字才是选中感
                                     .then(
                                         if (on) Modifier.background(
-                                            Color(0xFF6366F1).copy(alpha = 0.14f),
+                                            C.indigo500.copy(alpha = 0.14f),
                                             RoundedCornerShape(12.dp)
                                         ) else Modifier
                                     )
@@ -438,14 +439,14 @@ fun MoodWeatherPicker(
                                 Text(
                                     label, fontSize = 13.5.sp,
                                     fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (on) Color(0xFF4F46E5)
+                                    color = if (on) C.indigo600
                                     else MaterialTheme.colorScheme.onSurface
                                 )
                                 if (on) {
                                     Spacer(Modifier.width(4.dp))
                                     Text(
                                         "✓", fontSize = 12.sp,
-                                        color = Color(0xFF4F46E5),
+                                        color = C.indigo600,
                                         fontWeight = FontWeight.Bold
                                     )
                                 }
@@ -519,7 +520,7 @@ fun PickerField(
         )
         Icon(
             androidx.compose.material.icons.Icons.Outlined.ChevronRight, null,
-            tint = if (isDark) Color.White.copy(alpha = 0.35f) else Color(0xFF0F172A).copy(alpha = 0.25f),
+            tint = if (isDark) Color.White.copy(alpha = 0.35f) else C.slate900.copy(alpha = 0.25f),
             modifier = Modifier.size(13.dp)
         )
     }

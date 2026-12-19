@@ -1,5 +1,6 @@
 package com.xixi.hiking.nativeapp.ui.plans
 
+import com.xixi.hiking.nativeapp.ui.theme.C
 import com.xixi.hiking.nativeapp.ui.safeClickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -100,7 +101,7 @@ fun PlanCalendarView(
             Box(
                 Modifier.size(32.dp).clip(RoundedCornerShape(10.dp))
                     .background(if (isDark) Color.White.copy(alpha = 0.07f) else Color.White.copy(alpha = 0.75f))
-                    .border(1.dp, if (isDark) Color.White.copy(alpha = 0.12f) else Color(0xFFE2E8F0), RoundedCornerShape(10.dp))
+                    .border(1.dp, if (isDark) Color.White.copy(alpha = 0.12f) else C.slate200, RoundedCornerShape(10.dp))
                     .safeClickable {
                         if (month == 0) { month = 11; year-- } else month--
                         selectedKey = null
@@ -119,7 +120,7 @@ fun PlanCalendarView(
             Box(
                 Modifier.size(32.dp).clip(RoundedCornerShape(10.dp))
                     .background(if (isDark) Color.White.copy(alpha = 0.07f) else Color.White.copy(alpha = 0.75f))
-                    .border(1.dp, if (isDark) Color.White.copy(alpha = 0.12f) else Color(0xFFE2E8F0), RoundedCornerShape(10.dp))
+                    .border(1.dp, if (isDark) Color.White.copy(alpha = 0.12f) else C.slate200, RoundedCornerShape(10.dp))
                     .safeClickable {
                         if (month == 11) { month = 0; year++ } else month++
                         selectedKey = null
@@ -282,7 +283,7 @@ fun PlanCalendarView(
                         Spacer(Modifier.width(8.dp))
                         Box(
                             Modifier.weight(1f).height(1.dp)
-                                .background(if (isDark) Color.White.copy(alpha = 0.12f) else Color(0xFF94A3B8).copy(alpha = 0.22f))
+                                .background(if (isDark) Color.White.copy(alpha = 0.12f) else C.slate400.copy(alpha = 0.22f))
                         )
                     }
                     list.forEach { p ->
@@ -405,7 +406,7 @@ private fun PlanDetailRow(
             Text(
                 if (d <= 0) "完成/延期" else "完成",
                 fontSize = 12.sp,
-                color = if (isDark) Color(0xFF6EE7A8) else Color(0xFF15803D),
+                color = if (isDark) C.emerald300 else C.green700,
                 fontWeight = FontWeight.Bold
             )
         }
@@ -419,7 +420,7 @@ private fun PlanDetailRow(
         ) {
             Text(
                 "删除", fontSize = 12.sp,
-                color = if (isDark) Color(0xFFCBD5E1) else Color(0xFF475569),
+                color = if (isDark) C.slate300 else Color(0xFF475569),
                 fontWeight = FontWeight.SemiBold
             )
         }
@@ -452,7 +453,7 @@ private fun cnDate(key: String): String {
 /** 相对今天的状态徽章（Web 版 pl-overdue / pl-today / pl-tomorrow） */
 private fun relBadge(d: Int): Pair<String, Color>? = when {
     d < 0 -> "已过期 ${-d} 天" to DangerRed
-    d == 0 -> "今天" to Color(0xFF4F46E5)
-    d == 1 -> "明天" to Color(0xFF0EA5E9)
+    d == 0 -> "今天" to C.indigo600
+    d == 1 -> "明天" to C.sky500
     else -> null
 }

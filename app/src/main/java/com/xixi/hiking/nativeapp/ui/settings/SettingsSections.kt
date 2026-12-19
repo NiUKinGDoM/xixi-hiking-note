@@ -1,5 +1,6 @@
 package com.xixi.hiking.nativeapp.ui.settings
 
+import com.xixi.hiking.nativeapp.ui.theme.C
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.BrightnessAuto
@@ -600,14 +601,14 @@ internal fun DataSection(
                 Icon(
                     Icons.Filled.DeleteForever, null,
                     // 图标原来用的是主题色（靛蓝），跟"危险操作"完全不搭 —— 跟文字一起改红
-                    tint = if (isDark) Color(0xFFFECACA) else Color(0xFFB91C1C),
+                    tint = if (isDark) C.red200 else C.red700,
                     modifier = Modifier.size(17.dp)
                 )
                 Spacer(Modifier.width(6.dp))
                 Text(
                     "抹掉所有足迹",
                     fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
-                    color = if (isDark) Color(0xFFFECACA) else Color(0xFFB91C1C)
+                    color = if (isDark) C.red200 else C.red700
                 )
             }
         }
@@ -681,8 +682,8 @@ internal fun DataSection(
                 )
                 .border(
                     1.dp,
-                    if (isDark) Color(0xFF94B4FF).copy(alpha = 0.14f)
-                    else Color(0xFF0F172A).copy(alpha = 0.08f),
+                    if (isDark) C.indigoLight.copy(alpha = 0.14f)
+                    else C.slate900.copy(alpha = 0.08f),
                     RoundedCornerShape(12.dp)
                 )
                 .padding(horizontal = 16.dp, vertical = 14.dp)
@@ -697,7 +698,7 @@ internal fun DataSection(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(
                             Modifier.size(7.dp).clip(CircleShape)
-                                .background(Color(0xFFF59E0B))
+                                .background(C.amber500)
                         )
                         Spacer(Modifier.width(7.dp))
                         Text(
@@ -764,7 +765,7 @@ internal fun DataSection(
                         Modifier
                             .size(7.dp)
                             .clip(CircleShape)
-                            .background(Color(0xFF22C55E))
+                            .background(C.green500)
                     )
                     Spacer(Modifier.width(7.dp))
                     Text(
@@ -847,8 +848,8 @@ internal fun DataSection(
                     .clip(CircleShape)
                     .background(
                         when {
-                            dav.needsPassword -> Color(0xFFF59E0B)   // 缺密码：橙
-                            dav.configured -> Color(0xFF22C55E)
+                            dav.needsPassword -> C.amber500   // 缺密码：橙
+                            dav.configured -> C.green500
                             else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
                         }
                     )
